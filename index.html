@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HEALTH LAB 8 – Bác Sĩ Học Đường Số</title>
+  <!-- Tải font Be Vietnam Pro hỗ trợ tiếng Việt đầy đủ, sắc nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG (DESIGN TOKENS)
+       ========================================================================== */
+    :root {
+      --teal-primary: #0D9488;
+      --teal-hover: #0F766E;
+      --teal-light: #CCFBF1;
+      --navy-dark: #164E63;
+      --navy-darker: #083344;
+      --blue-bg: #E0F2FE;
+      --blue-soft: #F0F9FF;
+      --white: #FFFFFF;
+      --green-ok: #22C55E;
+      --green-dark: #15803D;
+      --green-bg: #DCFCE7;
+      --amber-warn: #F59E0B;
+      --amber-bg: #FEF3C7;
+      --red-alert: #DC2626;
+      --red-bg: #FEE2E2;
+      --slate-text: #1E293B;
+      --slate-muted: #475569;
+      --border-color: #CBD5E1;
+      --shadow-sm: 0 2px 8px rgba(22, 78, 99, 0.08);
+      --shadow-md: 0 8px 24px rgba(22, 78, 99, 0.12);
+      --shadow-lg: 0 16px 36px rgba(22, 78, 99, 0.16);
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--slate-text);
+      background-color: var(--blue-bg);
+      line-height: 1.55;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 45%, #E0F2FE 100%);
+      overflow-x: hidden;
+    }
+
+    /* Tôn trọng chế độ giảm chuyển động của người dùng */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       2. HỆ THỐNG TYPOGRAPHY KÍCH THƯỚC LỚN (THEO TIÊU CHUẨN ĐỀ BÀI)
+       ========================================================================== */
+    .title-main {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .title-task {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      line-height: 1.25;
+    }
+
+    .text-body-lg {
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--slate-text);
+      line-height: 1.6;
+    }
+
+    .text-question {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.45;
+    }
+
+    .text-option {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .text-caption {
+      font-size: 16px;
+      color: var(--slate-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .title-main { font-size: 28px; }
+      .title-task { font-size: 24px; }
+      .text-body-lg { font-size: 18px; }
+      .text-question { font-size: 19px; }
+      .text-option { font-size: 18px; }
+      .text-caption { font-size: 16px; }
+    }
+
+    /* ==========================================================================
+       3. THANH ĐIỀU HƯỚNG & THANH TIẾN ĐỘ
+       ========================================================================== */
+    header {
+      background-color: var(--white);
+      border-bottom: 3px solid var(--teal-primary);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--navy-dark);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+
+    .brand-badge {
+      background: var(--teal-primary);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 18px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 2px solid transparent;
+      background-color: var(--blue-soft);
+      color: var(--navy-dark);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover, .nav-btn:focus-visible {
+      background-color: var(--teal-light);
+      border-color: var(--teal-primary);
+      outline: none;
+    }
+
+    .nav-btn.active {
+      background-color: var(--teal-primary);
+      color: var(--white);
+    }
+
+    /* Thanh tiến độ đơn giản */
+    .progress-strip {
+      background-color: var(--navy-dark);
+      color: var(--white);
+      padding: 8px 20px;
+    }
+
+    .progress-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progress-label {
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22C55E, #5EEAD4);
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    /* ==========================================================================
+       4. BỐ CỤC CHÍNH & THẺ NỘI DUNG
+       ========================================================================== */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-panel {
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      border: 2px solid #E2E8F0;
+      margin-bottom: 24px;
+    }
+
+    /* Hộp thoại nhân vật đồng hành MEDI */
+    .medi-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: linear-gradient(135deg, #F0FDFA 0%, #E0F2FE 100%);
+      border: 2px solid var(--teal-primary);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+
+    .medi-avatar {
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+    }
+
+    .medi-speech {
+      flex: 1;
+    }
+
+    .medi-name {
+      display: inline-block;
+      background-color: var(--teal-primary);
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .medi-box {
+        flex-direction: column;
+        text-align: center;
+      }
+      .card-panel {
+        padding: 20px;
+      }
+    }
+
+    /* ==========================================================================
+       5. HỆ THỐNG NÚT BẤM & PHƯƠNG ÁN TRẢ LỜI
+       ========================================================================== */
+    .btn {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      min-height: 54px;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--teal-primary);
+      color: var(--white);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--teal-hover);
+    }
+
+    .btn-navy {
+      background-color: var(--navy-dark);
+      color: var(--white);
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background-color: var(--navy-darker);
+    }
+
+    .btn-outline {
+      background-color: var(--white);
+      color: var(--navy-dark);
+      border: 2px solid var(--navy-dark);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--blue-soft);
+    }
+
+    .btn-amber {
+      background-color: var(--amber-warn);
+      color: #1E293B;
+    }
+
+    .btn-danger {
+      background-color: var(--red-alert);
+      color: var(--white);
+    }
+
+    .btn-lg-hero {
+      font-size: 22px;
+      padding: 18px 38px;
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.35);
+    }
+
+    /* Các nút phương án trắc nghiệm & chọn thẻ */
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .option-btn {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 600;
+      text-align: left;
+      padding: 16px 22px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background-color: var(--white);
+      color: var(--slate-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--teal-primary);
+      background-color: var(--blue-soft);
+    }
+
+    .option-btn.selected {
+      border-color: var(--teal-primary);
+      background-color: var(--teal-light);
+      color: var(--navy-darker);
+    }
+
+    .option-btn.correct {
+      border-color: var(--green-ok);
+      background-color: var(--green-bg);
+      color: #14532D;
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--red-alert);
+      background-color: var(--red-bg);
+      color: #7F1D1D;
+    }
+
+    .option-marker {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--blue-bg);
+      color: var(--navy-dark);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-marker {
+      background-color: var(--teal-primary);
+      color: var(--white);
+    }
+
+    /* ==========================================================================
+       6. BỐ CỤC TÌNH HUỐNG (50-60% HÌNH ẢNH MINH HỌA LỚN)
+       ========================================================================== */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .scenario-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .visual-stage {
+      background: linear-gradient(180deg, #F8FAFC 0%, #E0F2FE 100%);
+      border: 2px solid #BAE6FD;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+    }
+
+    .visual-stage svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+    }
+
+    /* Hộp phản hồi khoa học */
+    .feedback-box {
+      margin-top: 20px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      border-left: 8px solid var(--teal-primary);
+      background-color: var(--blue-soft);
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background-color: var(--green-bg);
+      border-left-color: var(--green-ok);
+      color: #14532D;
+    }
+
+    .feedback-box.warning {
+      background-color: var(--amber-bg);
+      border-left-color: var(--amber-warn);
+      color: #78350F;
+    }
+
+    .feedback-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Hộp lưu ý chuyên môn */
+    .disclaimer-banner {
+      background-color: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-size: 16px;
+      color: #78350F;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       7. THÀNH PHẦN ĐẶC THÙ TỪNG NHIỆM VỤ
+       ========================================================================== */
+    /* Trang chủ: Hero & 3 thẻ nhiệm vụ lớn */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .mission-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .mission-cards-grid { grid-template-columns: 1fr; }
+    }
+
+    .mission-card {
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      border: 2px solid #CBD5E1;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mission-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--teal-primary);
+    }
+
+    .mission-card-img {
+      width: 100%;
+      height: 170px;
+      background-color: var(--blue-soft);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* Thanh chuyển bước bên trong từng nhiệm vụ */
+    .step-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .step-tab {
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background-color: var(--white);
+      color: var(--slate-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-tab.active {
+      background-color: var(--navy-dark);
+      color: var(--white);
+      border-color: var(--navy-dark);
+    }
+
+    .step-tab.done {
+      border-color: var(--green-ok);
+      background-color: var(--green-bg);
+      color: #14532D;
+    }
+
+    .step-tab.done.active {
+      background-color: var(--green-dark);
+      color: var(--white);
+    }
+
+    /* Nhiệm vụ 1: Kéo thả & nhấn chọn túi khối hồng cầu */
+    .blood-bags-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .blood-bags-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .blood-bag-item {
+      background-color: var(--white);
+      border: 3px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .blood-bag-item:hover {
+      border-color: var(--teal-primary);
+      transform: translateY(-2px);
+    }
+
+    .blood-bag-item.selected {
+      border-color: var(--teal-primary);
+      background-color: var(--teal-light);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+    }
+
+    .drop-zone {
+      width: 100%;
+      min-height: 110px;
+      border: 3px dashed var(--teal-primary);
+      border-radius: var(--radius-md);
+      background-color: rgba(255, 255, 255, 0.85);
+      padding: 14px;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .drop-zone.drag-over {
+      background-color: var(--teal-light);
+    }
+
+    /* Nhiệm vụ 2: Hiệu ứng tim co giãn giáo dục nhẹ nhàng */
+    @keyframes gentleHeartBeat {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.07); }
+      65% { transform: scale(0.98); }
+    }
+
+    .heart-pulse-svg {
+      transform-origin: center;
+      animation: gentleHeartBeat 1.8s ease-in-out infinite;
+    }
+
+    /* Thẻ chọn nhiều (Thử thách nâng cao N2 & N3) */
+    .multi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 640px) {
+      .multi-grid { grid-template-columns: 1fr; }
+    }
+
+    .multi-card {
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 600;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background-color: var(--white);
+      color: var(--slate-text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+
+    .multi-card.selected {
+      border-color: var(--teal-primary);
+      background-color: var(--teal-light);
+      color: var(--navy-darker);
+    }
+
+    .multi-card.correct-mark {
+      border-color: var(--green-ok);
+      background-color: var(--green-bg);
+    }
+
+    .multi-card.wrong-mark {
+      border-color: var(--red-alert);
+      background-color: var(--red-bg);
+    }
+
+    /* Nhiệm vụ 3: 4 thẻ FAST tương tác */
+    .fast-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .fast-cards-grid { grid-template-columns: 1fr; }
+    }
+
+    .fast-card {
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background-color: var(--white);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .fast-card.checked {
+      border-color: var(--green-ok);
+      background-color: var(--green-bg);
+    }
+
+    .fast-letter {
+      display: inline-flex;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--navy-dark);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 20px;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+    }
+
+    .fast-card.checked .fast-letter {
+      background-color: var(--green-dark);
+    }
+
+    /* ==========================================================================
+       8. BÁO CÁO KẾT QUẢ & CHỨNG NHẬN HOÀN THÀNH
+       ========================================================================== */
+    .summary-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 768px) {
+      .summary-stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background-color: var(--blue-soft);
+      border: 2px solid #BAE6FD;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--teal-primary);
+      line-height: 1.2;
+    }
+
+    .certificate-frame {
+      border: 4px double var(--teal-primary);
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .domain-grid { grid-template-columns: 1fr; }
+    }
+
+    .domain-card {
+      background-color: var(--white);
+      border: 2px solid #E2E8F0;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    /* ==========================================================================
+       9. CHÂN TRANG, HỘP THOẠI & BÁO CÁO KIỂM THỬ DÀNH CHO GIÁO VIÊN
+       ========================================================================== */
+    footer {
+      background-color: var(--navy-darker);
+      color: var(--white);
+      padding: 32px 20px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .ref-list {
+      margin: 14px 0 24px 20px;
+      font-size: 16px;
+      color: #E2E8F0;
+    }
+
+    .ref-list li {
+      margin-bottom: 10px;
+    }
+
+    .ref-list a {
+      color: #5EEAD4;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 20px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: #5EEAD4;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    /* Modal hộp thoại dùng chung */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(8, 51, 68, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Chế độ in */
+    @media print {
+      header, footer, .no-print, .medi-box { display: none !important; }
+      body { background: #FFFFFF; }
+      .card-panel { box-shadow: none; border: 1px solid #94A3B8; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       THANH ĐIỀU HƯỚNG & TIẾN ĐỘ
+       ======================================================================== -->
+  <header>
+    <div class="nav-container">
+      <button type="button" class="brand-logo" onclick="navigateTo('home')" aria-label="Về Trang chủ HEALTH LAB 8">
+        <span class="brand-badge">
+          <!-- Biểu tượng chữ thập y tế SVG -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" fill="#FFFFFF"/>
+            <path d="M12 7V17M7 12H17" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          HEALTH LAB 8
+        </span>
+        <span style="font-weight: 800; font-size: 20px;">BÁC SĨ HỌC ĐƯỜNG SỐ</span>
+      </button>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <button type="button" class="nav-btn active" data-nav="home" onclick="navigateTo('home')">Trang chủ</button>
+        <button type="button" class="nav-btn" data-nav="task1" onclick="navigateTo('task1')">Nhóm máu</button>
+        <button type="button" class="nav-btn" data-nav="task2" onclick="navigateTo('task2')">Huyết áp</button>
+        <button type="button" class="nav-btn" data-nav="task3" onclick="navigateTo('task3')">Phản ứng nhanh</button>
+        <button type="button" class="nav-btn" data-nav="quiz" onclick="navigateTo('quiz')">Kiểm tra</button>
+      </nav>
+    </div>
+
+    <div class="progress-strip">
+      <div class="progress-inner">
+        <span class="progress-label" id="globalProgressText">Tiến độ cơ bản: 0/6 tình huống</span>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="globalProgressBarWrap">
+          <div class="progress-fill" id="globalProgressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Thông báo trạng thái lưu trữ trình duyệt (chỉ hiện nếu trình duyệt chặn localStorage) -->
+  <div id="storageNotice" style="display:none; background:#FEF3C7; color:#78350F; padding:12px 20px; text-align:center; font-size:16px; border-bottom:2px solid #F59E0B;">
+    Lưu ý: Trình duyệt đang hạn chế lưu trữ cục bộ. Em vẫn có thể trải nghiệm đầy đủ toàn bộ học liệu và xuất kết quả bình thường.
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         KHU VỰC 1: TRANG CHỦ
+         ====================================================================== -->
+    <section id="section-home" class="section-view active" aria-labelledby="heroTitle">
+      <div class="card-panel">
+        <div class="hero-grid">
+          <div>
+            <div style="display:inline-block; background:var(--teal-light); color:var(--navy-dark); font-weight:700; font-size:17px; padding:6px 16px; border-radius:999px; margin-bottom:14px;">
+              KHTN 8 – Kết nối tri thức với cuộc sống • Bài 33
+            </div>
+            <h1 id="heroTitle" class="title-main" style="margin-bottom: 10px;">
+              HEALTH LAB 8<br>
+              <span style="color: var(--teal-primary);">BÁC SĨ HỌC ĐƯỜNG SỐ</span>
+            </h1>
+            <p class="text-question" style="color: var(--navy-dark); margin-bottom: 14px;">
+              Hiểu cơ thể – Hành động đúng – Bảo vệ sức khỏe.
+            </p>
+            <p class="text-body-lg" style="margin-bottom: 22px;">
+              <strong>Bài 33. Máu và hệ tuần hoàn của cơ thể người.</strong><br>
+              Trải nghiệm thực hành nhập vai đội chăm sóc sức khỏe học đường (khoảng 15–20 phút).
+            </p>
+            <button type="button" class="btn btn-primary btn-lg-hero" onclick="navigateTo('task1')">
+              BẮT ĐẦU TRẢI NGHIỆM
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Hình minh họa lớn: Phòng chăm sóc sức khỏe học đường, nhân viên y tế, học sinh & trái tim -->
+          <div class="visual-stage" style="min-height: 330px;">
+            <svg viewBox="0 0 560 360" role="img" aria-label="Minh họa phòng chăm sóc sức khỏe học đường với nhân viên y tế, học sinh và biểu tượng trái tim">
+              <defs>
+                <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E0F2FE"/>
+                  <stop offset="100%" stop-color="#F8FAFC"/>
+                </linearGradient>
+                <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F43F5E"/>
+                  <stop offset="100%" stop-color="#DC2626"/>
+                </linearGradient>
+              </defs>
+              <!-- Nền phòng y tế -->
+              <rect x="10" y="10" width="540" height="340" rx="24" fill="url(#roomWall)"/>
+              <rect x="10" y="275" width="540" height="75" rx="0" fill="#CBD5E1"/>
+              <!-- Bảng chữ thập y tế treo tường -->
+              <rect x="44" y="36" width="110" height="84" rx="14" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/>
+              <rect x="91" y="52" width="16" height="52" rx="4" fill="#0D9488"/>
+              <rect x="73" y="70" width="52" height="16" rx="4" fill="#0D9488"/>
+              <!-- Biểu tượng trái tim & sóng nhịp khỏe mạnh -->
+              <g transform="translate(230, 34)">
+                <rect x="0" y="0" width="120" height="92" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3"/>
+                <path d="M60 76 C60 76 26 54 26 33 C26 22 35 14 45 14 C52 14 57 18 60 23 C63 18 68 14 75 14 C85 14 94 22 94 33 C94 54 60 76 60 76 Z" fill="url(#heartGrad)"/>
+                <path d="M36 44 H48 L53 33 L60 54 L66 39 L71 44 H84" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <!-- Cửa sổ sáng -->
+              <rect x="400" y="36" width="116" height="96" rx="14" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="4"/>
+              <line x1="458" y1="36" x2="458" y2="132" stroke="#FFFFFF" stroke-width="4"/>
+              <line x1="400" y1="84" x2="516" y2="84" stroke="#FFFFFF" stroke-width="4"/>
+
+              <!-- Nhân vật Nhân viên y tế học đường (bên trái) -->
+              <g transform="translate(115, 132)">
+                <!-- Thân áo blouse trắng -->
+                <path d="M24 92 C24 72 96 72 96 92 L106 165 H14 Z" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/>
+                <path d="M50 78 L60 112 L70 78" fill="#0D9488"/>
+                <!-- Ống nghe y tế -->
+                <path d="M42 82 C42 118 78 118 78 82" stroke="#164E63" stroke-width="4" fill="none"/>
+                <circle cx="60" cy="122" r="7" fill="#164E63"/>
+                <!-- Đầu & khuôn mặt thân thiện -->
+                <circle cx="60" cy="44" r="28" fill="#FDE68A"/>
+                <path d="M32 40 C32 16 88 16 88 40 C82 28 38 28 32 40 Z" fill="#1E293B"/>
+                <circle cx="50" cy="44" r="3" fill="#1E293B"/>
+                <circle cx="70" cy="44" r="3" fill="#1E293B"/>
+                <path d="M51 54 Q60 62 69 54" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <!-- Nhân vật Học sinh lớp 8 (bên phải) -->
+              <g transform="translate(310, 142)">
+                <!-- Áo đồng phục xanh học đường -->
+                <path d="M22 86 C22 68 90 68 90 86 L98 155 H14 Z" fill="#0D9488"/>
+                <path d="M44 72 L56 92 L68 72" fill="#FFFFFF"/>
+                <!-- Thẻ đội chăm sóc sức khỏe học đường -->
+                <rect x="64" y="96" width="20" height="14" rx="3" fill="#FEF3C7"/>
+                <!-- Đầu & biểu cảm vui vẻ -->
+                <circle cx="56" cy="40" r="26" fill="#FCD34D"/>
+                <path d="M30 36 C30 12 82 12 82 36 C74 24 38 24 30 36 Z" fill="#0F172A"/>
+                <circle cx="47" cy="40" r="3" fill="#0F172A"/>
+                <circle cx="65" cy="40" r="3" fill="#0F172A"/>
+                <path d="M48 50 Q56 57 64 50" stroke="#0F172A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <!-- Bàn tư vấn -->
+              <rect x="85" y="268" width="390" height="18" rx="9" fill="#0D9488"/>
+              <rect x="115" y="286" width="18" height="54" fill="#164E63"/>
+              <rect x="427" y="286" width="18" height="54" fill="#164E63"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lời chào giao nhiệm vụ của Robot MEDI -->
+      <div class="medi-box">
+        <div class="medi-avatar" id="mediHomeSlot"></div>
+        <div class="medi-speech">
+          <span class="medi-name">MEDI • Trợ lý học tập</span>
+          <p class="text-body-lg" style="font-weight: 500;">
+            “Chào mừng em đến với HEALTH LAB 8! Hôm nay, em sẽ vận dụng kiến thức về máu và hệ tuần hoàn để giải quyết ba tình huống sức khỏe thực tế. Hãy quan sát, suy nghĩ và lựa chọn những hành động khoa học, an toàn!”
+          </p>
+        </div>
+      </div>
+
+      <!-- Ba thẻ nhiệm vụ lớn -->
+      <h2 class="title-task" style="margin-bottom: 8px;">Hành trình 3 nhiệm vụ thực tiễn</h2>
+      <p class="text-caption" style="margin-bottom: 16px;">Hoàn thành 6 tình huống cơ bản ở 3 nhiệm vụ để mở khóa bài kiểm tra cuối hành trình (các thử thách nâng cao là tự chọn).</p>
+
+      <div class="mission-cards-grid">
+        <!-- Thẻ Nhiệm vụ 1 -->
+        <article class="mission-card">
+          <div>
+            <div class="mission-card-img">
+              <svg viewBox="0 0 220 140" width="200" height="130" aria-hidden="true">
+                <rect x="35" y="22" width="62" height="86" rx="14" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+                <path d="M66 42 C66 42 50 62 50 74 C50 83 57 90 66 90 C75 90 82 83 82 74 C82 62 66 42 66 42 Z" fill="#DC2626"/>
+                <text x="66" y="79" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">A</text>
+                <rect x="122" y="22" width="62" height="86" rx="14" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/>
+                <path d="M153 42 C153 42 137 62 137 74 C137 83 144 90 153 90 C162 90 169 83 169 74 C169 62 153 42 153 42 Z" fill="#0D9488"/>
+                <text x="153" y="79" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">O</text>
+              </svg>
+            </div>
+            <span id="badgeTask1" class="text-caption" style="font-weight:700; color:var(--teal-primary);">Nhiệm vụ 1 • 0/2 cơ bản</span>
+            <h3 style="font-size: 24px; font-weight: 800; color: var(--navy-dark); margin: 6px 0 10px;">Ngân hàng máu thông minh</h3>
+            <p class="text-caption" style="margin-bottom: 18px;">Phân loại túi khối hồng cầu mô phỏng theo hệ nhóm máu ABO an toàn.</p>
+          </div>
+          <button type="button" class="btn btn-primary" style="width: 100%;" onclick="navigateTo('task1')">Vào Nhiệm vụ 1</button>
+        </article>
+
+        <!-- Thẻ Nhiệm vụ 2 -->
+        <article class="mission-card">
+          <div>
+            <div class="mission-card-img">
+              <svg viewBox="0 0 220 140" width="200" height="130" aria-hidden="true">
+                <rect x="45" y="18" width="130" height="104" rx="18" fill="#FFFFFF" stroke="#164E63" stroke-width="3"/>
+                <rect x="62" y="32" width="96" height="50" rx="8" fill="#DCFCE7"/>
+                <text x="110" y="54" text-anchor="middle" fill="#164E63" font-weight="800" font-size="18">118/76</text>
+                <text x="110" y="73" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="13">mmHg</text>
+                <circle cx="110" cy="102" r="10" fill="#0D9488"/>
+              </svg>
+            </div>
+            <span id="badgeTask2" class="text-caption" style="font-weight:700; color:var(--teal-primary);">Nhiệm vụ 2 • 0/2 cơ bản</span>
+            <h3 style="font-size: 24px; font-weight: 800; color: var(--navy-dark); margin: 6px 0 10px;">Bí mật của huyết áp</h3>
+            <p class="text-caption" style="margin-bottom: 18px;">Đọc hiểu huyết áp tâm thu, tâm trương và thói quen bảo vệ tim mạch.</p>
+          </div>
+          <button type="button" class="btn btn-primary" style="width: 100%;" onclick="navigateTo('task2')">Vào Nhiệm vụ 2</button>
+        </article>
+
+        <!-- Thẻ Nhiệm vụ 3 -->
+        <article class="mission-card">
+          <div>
+            <div class="mission-card-img">
+              <svg viewBox="0 0 220 140" width="200" height="130" aria-hidden="true">
+                <rect x="30" y="24" width="160" height="92" rx="18" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>
+                <text x="110" y="64" text-anchor="middle" fill="#164E63" font-weight="800" font-size="26">F • A • S • T</text>
+                <rect x="65" y="78" width="90" height="26" rx="13" fill="#DC2626"/>
+                <text x="110" y="96" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="15">GỌI 115</text>
+              </svg>
+            </div>
+            <span id="badgeTask3" class="text-caption" style="font-weight:700; color:var(--teal-primary);">Nhiệm vụ 3 • 0/2 cơ bản</span>
+            <h3 style="font-size: 24px; font-weight: 800; color: var(--navy-dark); margin: 6px 0 10px;">Phản ứng nhanh – Hành động đúng</h3>
+            <p class="text-caption" style="margin-bottom: 18px;">Nhận biết dấu hiệu cảnh báo đột quỵ theo FAST và hỗ trợ an toàn.</p>
+          </div>
+          <button type="button" class="btn btn-primary" style="width: 100%;" onclick="navigateTo('task3')">Vào Nhiệm vụ 3</button>
+        </article>
+      </div>
+
+      <div class="disclaimer-banner" style="margin-top: 28px;">
+        <span style="font-size: 22px;" aria-hidden="true">ℹ️</span>
+        <div>
+          <strong>Lưu ý giáo dục:</strong> Mọi nhân vật và dữ liệu sức khỏe trong học liệu đều là giả định. Học liệu chỉ phục vụ mục đích giáo dục, không thay thế tư vấn hoặc chăm sóc y tế.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         KHU VỰC 2: NHIỆM VỤ 1 – NGÂN HÀNG MÁU THÔNG MINH
+         ====================================================================== -->
+    <section id="section-task1" class="section-view" aria-labelledby="t1Heading">
+      <h2 id="t1Heading" class="title-task" style="margin-bottom: 14px;">Nhiệm vụ 1: Ngân hàng máu thông minh</h2>
+
+      <!-- Thanh chọn tình huống trong Nhiệm vụ 1 -->
+      <div class="step-tabs" role="tablist">
+        <button type="button" class="step-tab active" id="t1Tab1" onclick="switchTaskStep(1, 1)">Cơ bản 1: Hồ sơ An (Nhóm A)</button>
+        <button type="button" class="step-tab" id="t1Tab2" onclick="switchTaskStep(1, 2)">Cơ bản 2: Hồ sơ Bình (Nhóm B)</button>
+        <button type="button" class="step-tab" id="t1Tab3" onclick="switchTaskStep(1, 3)">Thử thách nâng cao (Tự chọn)</button>
+      </div>
+
+      <!-- Tình huống 1.1 & 1.2 (Dùng chung khung tương tác trực quan) -->
+      <div id="t1BasicPanel" class="card-panel">
+        <div class="scenario-grid">
+          <!-- Khu vực hình minh họa lớn 55% -->
+          <div class="visual-stage">
+            <!-- Hồ sơ nhân vật giả định + minh họa kháng nguyên/ngưng kết -->
+            <svg id="t1VisualSvg" viewBox="0 0 540 270" role="img" aria-label="Mô hình phân tích tương hợp khối hồng cầu theo hệ ABO">
+              <!-- Khung hồ sơ nhân vật giả định -->
+              <rect x="14" y="14" width="245" height="242" rx="18" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/>
+              <text x="136" y="42" text-anchor="middle" fill="#164E63" font-weight="800" font-size="16">HỒ SƠ GIẢ ĐỊNH</text>
+              <!-- Nhân vật học sinh giả định -->
+              <circle cx="136" cy="96" r="30" fill="#FDE68A"/>
+              <path d="M106 92 C106 66 166 66 166 92 C156 78 116 78 106 92 Z" fill="#1E293B"/>
+              <circle cx="126" cy="95" r="3" fill="#1E293B"/>
+              <circle cx="146" cy="95" r="3" fill="#1E293B"/>
+              <path d="M127 107 Q136 114 145 107" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <rect x="44" y="138" width="184" height="44" rx="12" fill="#E0F2FE"/>
+              <text id="t1ProfileName" x="136" y="166" text-anchor="middle" fill="#164E63" font-weight="800" font-size="18">Nhân vật: An</text>
+              <rect x="44" y="192" width="184" height="46" rx="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+              <text id="t1ProfileBlood" x="136" y="221" text-anchor="middle" fill="#991B1B" font-weight="800" font-size="20">Nhóm máu: A</text>
+
+              <!-- Khung minh họa hồng cầu & kháng nguyên / trạng thái -->
+              <rect x="276" y="14" width="250" height="242" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3"/>
+              <text id="t1RbcTitle" x="401" y="42" text-anchor="middle" fill="#164E63" font-weight="800" font-size="16">MÔ HÌNH HỒNG CẦU</text>
+              <g id="t1RbcDiagram"></g>
+            </svg>
+
+            <!-- 4 túi khối hồng cầu mô phỏng (nhấn chọn hoặc kéo thả) -->
+            <div style="width:100%; margin-top: 14px;">
+              <p class="text-caption" style="font-weight:700; color:var(--navy-dark); text-align:center;">
+                Nhấn chọn hoặc kéo thả các túi khối hồng cầu tương hợp vào khay bên dưới:
+              </p>
+              <div class="blood-bags-grid" id="bloodBagsContainer">
+                <!-- Túi A -->
+                <div class="blood-bag-item" draggable="true" data-bag="A" tabindex="0" role="button" aria-pressed="false" onclick="toggleBloodBag('A')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBloodBag('A');}">
+                  <svg viewBox="0 0 80 86" width="64" height="68" style="margin:0 auto;" aria-hidden="true">
+                    <rect x="16" y="10" width="48" height="62" rx="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+                    <path d="M40 24 C40 24 27 40 27 49 C27 56 33 62 40 62 C47 62 53 56 53 49 C53 40 40 24 40 24 Z" fill="#DC2626"/>
+                    <text x="40" y="53" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="15">A</text>
+                    <path d="M40 72 V82" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                  <div style="font-weight:800; font-size:18px; color:#991B1B;">Khối HC A</div>
+                  <div style="font-size:16px; color:var(--slate-muted);">Kháng nguyên A</div>
+                </div>
+                <!-- Túi B -->
+                <div class="blood-bag-item" draggable="true" data-bag="B" tabindex="0" role="button" aria-pressed="false" onclick="toggleBloodBag('B')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBloodBag('B');}">
+                  <svg viewBox="0 0 80 86" width="64" height="68" style="margin:0 auto;" aria-hidden="true">
+                    <rect x="16" y="10" width="48" height="62" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+                    <path d="M40 24 C40 24 27 40 27 49 C27 56 33 62 40 62 C47 62 53 56 53 49 C53 40 40 24 40 24 Z" fill="#D97706"/>
+                    <text x="40" y="53" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="15">B</text>
+                    <path d="M40 72 V82" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                  <div style="font-weight:800; font-size:18px; color:#92400E;">Khối HC B</div>
+                  <div style="font-size:16px; color:var(--slate-muted);">Kháng nguyên B</div>
+                </div>
+                <!-- Túi AB -->
+                <div class="blood-bag-item" draggable="true" data-bag="AB" tabindex="0" role="button" aria-pressed="false" onclick="toggleBloodBag('AB')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBloodBag('AB');}">
+                  <svg viewBox="0 0 80 86" width="64" height="68" style="margin:0 auto;" aria-hidden="true">
+                    <rect x="16" y="10" width="48" height="62" rx="12" fill="#E0E7FF" stroke="#4F46E5" stroke-width="3"/>
+                    <path d="M40 24 C40 24 27 40 27 49 C27 56 33 62 40 62 C47 62 53 56 53 49 C53 40 40 24 40 24 Z" fill="#4F46E5"/>
+                    <text x="40" y="53" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="13">AB</text>
+                    <path d="M40 72 V82" stroke="#4F46E5" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                  <div style="font-weight:800; font-size:18px; color:#3730A3;">Khối HC AB</div>
+                  <div style="font-size:16px; color:var(--slate-muted);">KN A và B</div>
+                </div>
+                <!-- Túi O -->
+                <div class="blood-bag-item" draggable="true" data-bag="O" tabindex="0" role="button" aria-pressed="false" onclick="toggleBloodBag('O')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBloodBag('O');}">
+                  <svg viewBox="0 0 80 86" width="64" height="68" style="margin:0 auto;" aria-hidden="true">
+                    <rect x="16" y="10" width="48" height="62" rx="12" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/>
+                    <path d="M40 24 C40 24 27 40 27 49 C27 56 33 62 40 62 C47 62 53 56 53 49 C53 40 40 24 40 24 Z" fill="#0D9488"/>
+                    <text x="40" y="53" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="15">O</text>
+                    <path d="M40 72 V82" stroke="#0D9488" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                  <div style="font-weight:800; font-size:18px; color:#115E59;">Khối HC O</div>
+                  <div style="font-size:16px; color:var(--slate-muted);">Không có KN A, B</div>
+                </div>
+              </div>
+
+              <!-- Vùng thả / khay phân tích -->
+              <div id="bloodDropZone" class="drop-zone" aria-live="polite">
+                <strong style="font-size: 18px; color: var(--navy-dark);">Khay lựa chọn nhóm tương hợp (ABO)</strong>
+                <span id="selectedBagsSummary" class="text-caption" style="margin-top: 4px;">Chưa chọn túi khối hồng cầu nào</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khu vực câu hỏi & phản hồi -->
+          <div>
+            <span id="t1StepBadge" style="display:inline-block; background:var(--blue-bg); color:var(--navy-dark); font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+              Nhiệm vụ cơ bản 1 / 2
+            </span>
+            <h3 id="t1PromptTitle" class="text-question" style="margin-bottom: 12px;">
+              Nhân vật giả định An có nhóm máu A. Hãy chọn tất cả các nhóm khối hồng cầu tương hợp trong phạm vi mô hình ABO.
+            </h3>
+            <p class="text-caption" style="margin-bottom: 18px;">
+              Gợi ý: Huyết tương của người nhóm máu A có kháng thể chống B (anti-B). Hãy chọn những túi khối hồng cầu không bị kháng thể này gây ngưng kết.
+            </p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <button type="button" class="btn btn-primary" onclick="checkTask1Basic()">Kiểm tra kết quả</button>
+              <button type="button" class="btn btn-outline" onclick="resetTask1Basic()">Thử lại</button>
+            </div>
+
+            <div id="t1BasicFeedback" class="feedback-box" role="status"></div>
+
+            <div id="t1NextWrap" style="margin-top: 18px; display:none;">
+              <button type="button" class="btn btn-navy" id="t1NextBtn" onclick="advanceTask1()">Chuyển tình huống tiếp theo →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lưu ý chuyên môn bắt buộc dưới mô hình -->
+        <div class="disclaimer-banner">
+          <span style="font-size: 22px;" aria-hidden="true">⚕️</span>
+          <div>
+            Đây là mô hình tương hợp ABO đối với khối hồng cầu. Truyền máu thực tế phải được nhân viên y tế thực hiện sau khi xác định nhóm máu, xét nghiệm và kiểm tra tương hợp theo quy định chuyên môn.
+          </div>
+        </div>
+      </div>
+
+      <!-- Thử thách nâng cao Nhiệm vụ 1 (Tự chọn) -->
+      <div id="t1AdvPanel" class="card-panel" style="display:none;">
+        <div class="scenario-grid">
+          <div class="visual-stage">
+            <svg viewBox="0 0 480 280" role="img" aria-label="Minh họa quy trình xét nghiệm an toàn truyền máu">
+              <rect x="20" y="20" width="440" height="240" rx="20" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/>
+              <text x="240" y="56" text-anchor="middle" fill="#164E63" font-weight="800" font-size="19">QUY TRÌNH AN TOÀN TRUYỀN MÁU</text>
+              <!-- 3 bước xét nghiệm -->
+              <rect x="44" y="82" width="116" height="120" rx="14" fill="#E0F2FE"/>
+              <text x="102" y="128" text-anchor="middle" fill="#164E63" font-weight="800" font-size="18">Hệ ABO</text>
+              <text x="102" y="156" text-anchor="middle" fill="#475569" font-size="14">Kháng nguyên</text>
+              <text x="102" y="176" text-anchor="middle" fill="#475569" font-size="14">A, B</text>
+
+              <rect x="182" y="82" width="116" height="120" rx="14" fill="#CCFBF1"/>
+              <text x="240" y="128" text-anchor="middle" fill="#0F766E" font-weight="800" font-size="18">Hệ Rh</text>
+              <text x="240" y="156" text-anchor="middle" fill="#475569" font-size="14">Yếu tố Rh(+)</text>
+              <text x="240" y="176" text-anchor="middle" fill="#475569" font-size="14">và Rh(-)</text>
+
+              <rect x="320" y="82" width="116" height="120" rx="14" fill="#FEF3C7"/>
+              <text x="378" y="128" text-anchor="middle" fill="#92400E" font-weight="800" font-size="18">Xét nghiệm</text>
+              <text x="378" y="156" text-anchor="middle" fill="#475569" font-size="14">Phản ứng chéo</text>
+              <text x="378" y="176" text-anchor="middle" fill="#475569" font-size="14">&amp; sàng lọc</text>
+
+              <text x="240" y="236" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="15">Cần kiểm tra đầy đủ trước khi truyền máu thực tế</text>
+            </svg>
+          </div>
+
+          <div>
+            <span style="display:inline-block; background:var(--amber-bg); color:#78350F; font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+              Thử thách nâng cao • Tự chọn
+            </span>
+            <h3 class="text-question" style="margin-bottom: 14px;">
+              Nhận định sau đây Đúng hay Sai?<br>
+              “Người có nhóm máu O có thể hiến máu cho bất kỳ ai mà không cần xét nghiệm.”
+            </h3>
+
+            <div class="option-list">
+              <button type="button" class="option-btn" id="t1AdvOptTrue" onclick="answerTask1Adv(true)">
+                <span class="option-marker">A</span>
+                <span>Đúng</span>
+              </button>
+              <button type="button" class="option-btn" id="t1AdvOptFalse" onclick="answerTask1Adv(false)">
+                <span class="option-marker">B</span>
+                <span>Sai</span>
+              </button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <button type="button" class="btn btn-outline" onclick="resetTask1Adv()">Thử lại</button>
+              <button type="button" class="btn btn-navy" onclick="navigateTo('task2')">Sang Nhiệm vụ 2: Huyết áp →</button>
+            </div>
+
+            <div id="t1AdvFeedback" class="feedback-box" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         KHU VỰC 3: NHIỆM VỤ 2 – BÍ MẬT CỦA HUYẾT ÁP
+         ====================================================================== -->
+    <section id="section-task2" class="section-view" aria-labelledby="t2Heading">
+      <h2 id="t2Heading" class="title-task" style="margin-bottom: 14px;">Nhiệm vụ 2: Bí mật của huyết áp</h2>
+
+      <div class="step-tabs" role="tablist">
+        <button type="button" class="step-tab active" id="t2Tab1" onclick="switchTaskStep(2, 1)">Cơ bản 1: Đọc hiểu chỉ số</button>
+        <button type="button" class="step-tab" id="t2Tab2" onclick="switchTaskStep(2, 2)">Cơ bản 2: Huyết áp thay đổi</button>
+        <button type="button" class="step-tab" id="t2Tab3" onclick="switchTaskStep(2, 3)">Thử thách nâng cao (Tự chọn)</button>
+      </div>
+
+      <!-- Nhiệm vụ 2 - Cơ bản 1 -->
+      <div id="t2Step1Panel" class="card-panel">
+        <div class="scenario-grid">
+          <div class="visual-stage">
+            <svg viewBox="0 0 540 320" role="img" aria-label="Phòng chăm sóc sức khỏe học đường với trái tim co giãn và máy đo huyết áp điện tử hiển thị 118 trên 76 mmHg">
+              <rect x="10" y="10" width="520" height="300" rx="22" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="3"/>
+              <!-- Trái tim co giãn minh họa -->
+              <g transform="translate(46, 36)">
+                <rect x="0" y="0" width="210" height="248" rx="18" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
+                <text x="105" y="32" text-anchor="middle" fill="#164E63" font-weight="800" font-size="16">HOẠT ĐỘNG CỦA TIM</text>
+                <g class="heart-pulse-svg" style="transform-origin: 105px 125px;">
+                  <path d="M105 182 C105 182 48 144 48 106 C48 86 64 72 82 72 C94 72 101 79 105 87 C109 79 116 72 128 72 C146 72 162 86 162 106 C162 144 105 182 105 182 Z" fill="#EF4444"/>
+                </g>
+                <text x="105" y="212" text-anchor="middle" fill="#DC2626" font-weight="700" font-size="15">Tâm thất co → Áp lực tăng</text>
+                <text x="105" y="234" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="15">Tim giãn → Áp lực giảm</text>
+              </g>
+
+              <!-- Máy đo huyết áp điện tử giả định -->
+              <g transform="translate(280, 36)">
+                <rect x="0" y="0" width="215" height="248" rx="24" fill="#164E63"/>
+                <text x="107" y="28" text-anchor="middle" fill="#5EEAD4" font-weight="700" font-size="14">MÁY ĐO HUYẾT ÁP MÔ PHỎNG</text>
+                <rect x="20" y="42" width="175" height="142" rx="14" fill="#ECFDF5"/>
+                <!-- Chỉ số 118 -->
+                <text x="34" y="72" fill="#0F766E" font-weight="700" font-size="14">Chỉ số trên:</text>
+                <text x="115" y="102" text-anchor="middle" fill="#DC2626" font-weight="800" font-size="38">118</text>
+                <line x1="34" y1="114" x2="180" y2="114" stroke="#94A3B8" stroke-width="2"/>
+                <!-- Chỉ số 76 -->
+                <text x="34" y="136" fill="#0F766E" font-weight="700" font-size="14">Chỉ số dưới:</text>
+                <text x="115" y="168" text-anchor="middle" fill="#0D9488" font-weight="800" font-size="38">76</text>
+                <text x="176" y="176" text-anchor="end" fill="#164E63" font-weight="700" font-size="14">mmHg</text>
+                <!-- Nút trên máy -->
+                <circle cx="107" cy="215" r="18" fill="#0D9488"/>
+                <text x="107" y="220" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="12">OK</text>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <span style="display:inline-block; background:var(--blue-bg); color:var(--navy-dark); font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+              Nhiệm vụ cơ bản 1 / 2
+            </span>
+            <h3 class="text-question" style="margin-bottom: 14px;">
+              Máy đo huyết áp của một nhân vật trưởng thành giả định hiển thị: 118/76 mmHg.<br>
+              Em hãy xác định đúng ý nghĩa của hai chỉ số này:
+            </h3>
+
+            <div style="background:var(--blue-soft); padding:16px; border-radius:16px; margin-bottom:14px;">
+              <label for="bpSelect118" style="display:block; font-size:19px; font-weight:700; color:var(--navy-dark); margin-bottom:8px;">
+                1. Chỉ số 118 mmHg biểu thị:
+              </label>
+              <select id="bpSelect118" style="width:100%; font-family:inherit; font-size:19px; padding:12px 14px; border-radius:12px; border:2px solid var(--teal-primary); background:#FFFFFF;">
+                <option value="">-- Chọn ý nghĩa của chỉ số 118 --</option>
+                <option value="systolic">Huyết áp tâm thu (khi tâm thất co)</option>
+                <option value="diastolic">Huyết áp tâm trương (khi tim giãn)</option>
+              </select>
+            </div>
+
+            <div style="background:var(--blue-soft); padding:16px; border-radius:16px; margin-bottom:18px;">
+              <label for="bpSelect76" style="display:block; font-size:19px; font-weight:700; color:var(--navy-dark); margin-bottom:8px;">
+                2. Chỉ số 76 mmHg biểu thị:
+              </label>
+              <select id="bpSelect76" style="width:100%; font-family:inherit; font-size:19px; padding:12px 14px; border-radius:12px; border:2px solid var(--teal-primary); background:#FFFFFF;">
+                <option value="">-- Chọn ý nghĩa của chỉ số 76 --</option>
+                <option value="systolic">Huyết áp tâm thu (khi tâm thất co)</option>
+                <option value="diastolic">Huyết áp tâm trương (khi tim giãn)</option>
+              </select>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <button type="button" class="btn btn-primary" onclick="checkTask2Step1()">Kiểm tra kết quả</button>
+              <button type="button" class="btn btn-outline" onclick="resetTask2Step1()">Thử lại</button>
+            </div>
+
+            <div id="t2Step1Feedback" class="feedback-box" role="status"></div>
+
+            <div id="t2Step1Next" style="margin-top:16px; display:none;">
+              <button type="button" class="btn btn-navy" onclick="switchTaskStep(2, 2)">Sang Cơ bản 2 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhiệm vụ 2 - Cơ bản 2 -->
+      <div id="t2Step2Panel" class="card-panel" style="display:none;">
+        <div class="scenario-grid">
+          <div class="visual-stage">
+            <svg viewBox="0 0 540 310" role="img" aria-label="Minh họa nhân vật Minh vừa hoạt động thể thao xong và được đo huyết áp giả định">
+              <rect x="10" y="10" width="520" height="290" rx="22" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="3"/>
+              <!-- Sân thể thao học đường -->
+              <rect x="26" y="210" width="488" height="72" rx="14" fill="#DCFCE7"/>
+              <!-- Nhân vật Minh đang chạy bộ / vận động -->
+              <g transform="translate(80, 42)">
+                <circle cx="90" cy="42" r="26" fill="#FCD34D"/>
+                <path d="M64 38 C64 16 116 16 116 38 C106 26 74 26 64 38 Z" fill="#0F172A"/>
+                <circle cx="82" cy="42" r="3" fill="#0F172A"/>
+                <circle cx="99" cy="42" r="3" fill="#0F172A"/>
+                <path d="M83 52 Q90 58 98 52" stroke="#0F172A" stroke-width="2.5" fill="none"/>
+                <!-- Giọt mồ hôi -->
+                <path d="M124 30 C124 30 118 39 118 43 C118 46 121 49 124 49 C127 49 130 46 130 43 C130 39 124 30 124 30 Z" fill="#38BDF8"/>
+                <!-- Áo thể thao -->
+                <path d="M60 76 L120 76 L128 145 L52 145 Z" fill="#0D9488"/>
+                <path d="M52 84 L26 112" stroke="#FCD34D" stroke-width="11" stroke-linecap="round"/>
+                <path d="M128 84 L154 68" stroke="#FCD34D" stroke-width="11" stroke-linecap="round"/>
+                <path d="M72 145 L56 196" stroke="#164E63" stroke-width="13" stroke-linecap="round"/>
+                <path d="M108 145 L132 192" stroke="#164E63" stroke-width="13" stroke-linecap="round"/>
+              </g>
+              <!-- Thẻ tình huống -->
+              <rect x="275" y="52" width="225" height="145" rx="18" fill="#FFFFFF" stroke="#F59E0B" stroke-width="3"/>
+              <text x="387" y="88" text-anchor="middle" fill="#92400E" font-weight="800" font-size="18">TÌNH HUỐNG GIẢ ĐỊNH</text>
+              <text x="387" y="120" text-anchor="middle" fill="#1E293B" font-weight="600" font-size="16">Minh vừa chạy bộ xong</text>
+              <text x="387" y="146" text-anchor="middle" fill="#1E293B" font-weight="600" font-size="16">Tim đập nhanh hơn,</text>
+              <text x="387" y="172" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="16">huyết áp tạm thời tăng</text>
+            </svg>
+          </div>
+
+          <div>
+            <span style="display:inline-block; background:var(--blue-bg); color:var(--navy-dark); font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+              Nhiệm vụ cơ bản 2 / 2
+            </span>
+            <h3 class="text-question" style="margin-bottom: 14px;">
+              Nhân vật Minh vừa tham gia hoạt động thể thao và được đo huyết áp trong một tình huống giả định.<br>
+              “Chỉ dựa vào một lần đo ngay sau khi vận động, có thể kết luận Minh bị tăng huyết áp hay không?”
+            </h3>
+
+            <div class="option-list" id="t2Step2Options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerTask2Step2('A')">
+                <span class="option-marker">A</span>
+                <span>Có thể kết luận ngay.</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerTask2Step2('B')">
+                <span class="option-marker">B</span>
+                <span>Không thể kết luận; cần xem xét điều kiện đo và được đánh giá phù hợp.</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerTask2Step2('C')">
+                <span class="option-marker">C</span>
+                <span>Có thể tự sử dụng thuốc để điều chỉnh huyết áp.</span>
+              </button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <button type="button" class="btn btn-outline" onclick="resetTask2Step2()">Thử lại</button>
+              <button type="button" class="btn btn-navy" id="t2Step2NextBtn" style="display:none;" onclick="switchTaskStep(2, 3)">Sang Thử thách nâng cao (Tự chọn) →</button>
+            </div>
+
+            <div id="t2Step2Feedback" class="feedback-box" role="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhiệm vụ 2 - Thử thách nâng cao (Tự chọn) -->
+      <div id="t2Step3Panel" class="card-panel" style="display:none;">
+        <span style="display:inline-block; background:var(--amber-bg); color:#78350F; font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+          Thử thách nâng cao • Tự chọn
+        </span>
+        <h3 class="text-question" style="margin-bottom: 8px;">
+          Em hãy chọn TẤT CẢ những thói quen có lợi giúp bảo vệ sức khỏe hệ tuần hoàn:
+        </h3>
+        <p class="text-caption">Nhấn vào các thẻ dưới đây để chọn hoặc bỏ chọn, sau đó nhấn “Kiểm tra lựa chọn”.</p>
+
+        <div class="multi-grid" id="t2HabitsGrid"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <button type="button" class="btn btn-primary" onclick="checkTask2Adv()">Kiểm tra lựa chọn</button>
+          <button type="button" class="btn btn-outline" onclick="resetTask2Adv()">Thử lại</button>
+          <button type="button" class="btn btn-navy" onclick="navigateTo('task3')">Sang Nhiệm vụ 3: Phản ứng nhanh →</button>
+        </div>
+
+        <div id="t2AdvFeedback" class="feedback-box" role="status"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         KHU VỰC 4: NHIỆM VỤ 3 – PHẢN ỨNG NHANH, HÀNH ĐỘNG ĐÚNG
+         ====================================================================== -->
+    <section id="section-task3" class="section-view" aria-labelledby="t3Heading">
+      <h2 id="t3Heading" class="title-task" style="margin-bottom: 14px;">Nhiệm vụ 3: Phản ứng nhanh – Hành động đúng</h2>
+
+      <div class="step-tabs" role="tablist">
+        <button type="button" class="step-tab active" id="t3Tab1" onclick="switchTaskStep(3, 1)">Cơ bản 1: Nhận diện FAST</button>
+        <button type="button" class="step-tab" id="t3Tab2" onclick="switchTaskStep(3, 2)">Cơ bản 2: Lựa chọn hành động</button>
+        <button type="button" class="step-tab" id="t3Tab3" onclick="switchTaskStep(3, 3)">Thử thách nâng cao (Tự chọn)</button>
+      </div>
+
+      <!-- Nhiệm vụ 3 - Cơ bản 1 -->
+      <div id="t3Step1Panel" class="card-panel">
+        <div class="scenario-grid">
+          <div class="visual-stage">
+            <!-- Hoạt cảnh SVG minh họa nhân vật ông của Minh với các điểm tương tác FAST -->
+            <svg viewBox="0 0 540 330" role="img" aria-label="Minh họa nhận diện dấu hiệu cảnh báo đột quỵ FAST trên nhân vật giả định">
+              <rect x="10" y="10" width="520" height="310" rx="22" fill="#FFFBEB" stroke="#FCD34D" stroke-width="3"/>
+              <text x="270" y="42" text-anchor="middle" fill="#164E63" font-weight="800" font-size="18">TÌNH HUỐNG GIA ĐÌNH GIẢ ĐỊNH</text>
+              <text x="270" y="66" text-anchor="middle" fill="#475569" font-size="15">Nhấn vào từng vùng biểu hiện trên hình hoặc 4 thẻ FAST bên cạnh</text>
+
+              <!-- Nhân vật ông của Minh -->
+              <g transform="translate(85, 82)">
+                <!-- Thân áo -->
+                <path d="M55 112 C55 88 165 88 165 112 L178 215 H42 Z" fill="#0D9488"/>
+                <!-- Cánh tay trái bình thường -->
+                <path d="M55 118 L28 165" stroke="#FDE68A" stroke-width="15" stroke-linecap="round"/>
+                <!-- Cánh tay phải yếu hạ thấp (vùng nhấn A) -->
+                <g style="cursor:pointer;" onclick="toggleFastSign('A')">
+                  <path d="M165 118 L184 196" stroke="#FDE68A" stroke-width="15" stroke-linecap="round"/>
+                  <circle cx="182" cy="168" r="22" fill="rgba(220,38,38,0.16)" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <text x="182" y="173" text-anchor="middle" fill="#DC2626" font-weight="800" font-size="16">A</text>
+                </g>
+
+                <!-- Đầu & Khuôn mặt méo nhẹ một bên (vùng nhấn F) -->
+                <g style="cursor:pointer;" onclick="toggleFastSign('F')">
+                  <circle cx="110" cy="54" r="38" fill="#FDE68A"/>
+                  <!-- Tóc bạc -->
+                  <path d="M72 48 C72 18 148 18 148 48 C136 32 84 32 72 48 Z" fill="#94A3B8"/>
+                  <circle cx="96" cy="50" r="3.5" fill="#1E293B"/>
+                  <circle cx="124" cy="52" r="3.5" fill="#1E293B"/>
+                  <!-- Miệng lệch nhẹ minh họa thân thiện -->
+                  <path d="M96 68 Q110 66 125 76" stroke="#DC2626" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                  <circle cx="126" cy="72" r="18" fill="rgba(220,38,38,0.16)" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <text x="155" y="64" fill="#DC2626" font-weight="800" font-size="16">F</text>
+                </g>
+              </g>
+
+              <!-- Bong bóng lời nói khó (vùng nhấn S) -->
+              <g style="cursor:pointer;" transform="translate(310, 95)" onclick="toggleFastSign('S')">
+                <rect x="0" y="0" width="195" height="76" rx="16" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+                <text x="97" y="32" text-anchor="middle" fill="#DC2626" font-weight="800" font-size="16">S • Lời nói khó</text>
+                <text x="97" y="56" text-anchor="middle" fill="#475569" font-size="14">“Nói... không... rõ...”</text>
+              </g>
+
+              <!-- Biểu tượng điện thoại gọi hỗ trợ 115 (vùng nhấn T) -->
+              <g style="cursor:pointer;" transform="translate(310, 192)" onclick="toggleFastSign('T')">
+                <rect x="0" y="0" width="195" height="86" rx="16" fill="#DC2626"/>
+                <text x="97" y="34" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="17">T • Thời gian vàng</text>
+                <text x="97" y="62" text-anchor="middle" fill="#FEF3C7" font-weight="700" font-size="16">📞 Gọi hỗ trợ 115 ngay</text>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <span style="display:inline-block; background:var(--blue-bg); color:var(--navy-dark); font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+              Nhiệm vụ cơ bản 1 / 2
+            </span>
+            <h3 class="text-question" style="margin-bottom: 10px;">
+              Trong một buổi sinh hoạt gia đình, ông của Minh đột nhiên có biểu hiện méo miệng, yếu một bên tay và nói khó.
+            </h3>
+            <p class="text-caption" style="margin-bottom: 12px;">
+              Hãy nhấn vào đủ cả <strong>4 thẻ FAST</strong> (hoặc nhấn trực tiếp lên hình minh họa) để nhận diện đầy đủ dấu hiệu cảnh báo:
+            </p>
+
+            <div class="fast-cards-grid" id="fastCardsContainer">
+              <button type="button" class="fast-card" data-fast="F" onclick="toggleFastSign('F')">
+                <div style="font-weight:800; font-size:18px; color:var(--navy-dark); margin-bottom:4px;">
+                  <span class="fast-letter">F</span>Khuôn mặt
+                </div>
+                <div class="text-caption">Đột ngột méo miệng hoặc mất cân đối khuôn mặt.</div>
+              </button>
+
+              <button type="button" class="fast-card" data-fast="A" onclick="toggleFastSign('A')">
+                <div style="font-weight:800; font-size:18px; color:var(--navy-dark); margin-bottom:4px;">
+                  <span class="fast-letter">A</span>Cánh tay
+                </div>
+                <div class="text-caption">Đột ngột yếu hoặc khó nâng một bên tay.</div>
+              </button>
+
+              <button type="button" class="fast-card" data-fast="S" onclick="toggleFastSign('S')">
+                <div style="font-weight:800; font-size:18px; color:var(--navy-dark); margin-bottom:4px;">
+                  <span class="fast-letter">S</span>Lời nói
+                </div>
+                <div class="text-caption">Đột ngột nói khó, nói không rõ hoặc khó hiểu lời nói.</div>
+              </button>
+
+              <button type="button" class="fast-card" data-fast="T" onclick="toggleFastSign('T')">
+                <div style="font-weight:800; font-size:18px; color:var(--navy-dark); margin-bottom:4px;">
+                  <span class="fast-letter">T</span>Thời gian
+                </div>
+                <div class="text-caption">Gọi cấp cứu ngay, không chờ triệu chứng tự hết.</div>
+              </button>
+            </div>
+
+            <div id="t3Step1Feedback" class="feedback-box" role="status"></div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:16px;">
+              <button type="button" class="btn btn-outline" onclick="resetTask3Step1()">Thử lại</button>
+              <button type="button" class="btn btn-navy" id="t3Step1NextBtn" style="display:none;" onclick="switchTaskStep(3, 2)">Sang Cơ bản 2 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer-banner">
+          <span style="font-size: 22px;" aria-hidden="true">📞</span>
+          <div>
+            Trong tình huống thực tế, hãy gọi cấp cứu 115 và làm theo hướng dẫn của nhân viên cấp cứu. (Mọi thao tác trên website này chỉ là mô phỏng giáo dục).
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhiệm vụ 3 - Cơ bản 2 -->
+      <div id="t3Step2Panel" class="card-panel" style="display:none;">
+        <div class="scenario-grid">
+          <div class="visual-stage">
+            <svg viewBox="0 0 500 300" role="img" aria-label="Minh họa học sinh báo cho người lớn và gọi cấp cứu 115 mô phỏng">
+              <rect x="10" y="10" width="480" height="280" rx="22" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="3"/>
+              <!-- Điện thoại mô phỏng gọi 115 -->
+              <rect x="55" y="34" width="165" height="232" rx="24" fill="#1E293B"/>
+              <rect x="67" y="54" width="141" height="190" rx="14" fill="#FFFFFF"/>
+              <circle cx="137" cy="96" r="24" fill="#FEE2E2"/>
+              <text x="137" y="104" text-anchor="middle" font-size="24">🚑</text>
+              <text x="137" y="142" text-anchor="middle" fill="#DC2626" font-weight="800" font-size="24">115</text>
+              <text x="137" y="166" text-anchor="middle" fill="#475569" font-weight="600" font-size="13">Cấp cứu y tế</text>
+              <rect x="92" y="186" width="90" height="34" rx="17" fill="#22C55E"/>
+              <text x="137" y="208" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="14">MÔ PHỎNG</text>
+
+              <!-- Minh họa học sinh báo người lớn -->
+              <g transform="translate(260, 56)">
+                <rect x="0" y="0" width="200" height="190" rx="18" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
+                <text x="100" y="36" text-anchor="middle" fill="#164E63" font-weight="800" font-size="17">HÀNH ĐỘNG AN TOÀN</text>
+                <text x="100" y="72" text-anchor="middle" fill="#0F766E" font-weight="700" font-size="15">1. Báo người lớn ngay</text>
+                <text x="100" y="104" text-anchor="middle" fill="#0F766E" font-weight="700" font-size="15">2. Gọi cấp cứu 115</text>
+                <text x="100" y="136" text-anchor="middle" fill="#DC2626" font-weight="700" font-size="15">3. Không trì hoãn</text>
+                <text x="100" y="168" text-anchor="middle" fill="#475569" font-size="14">Thời gian là yếu tố sống còn</text>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <span style="display:inline-block; background:var(--blue-bg); color:var(--navy-dark); font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+              Nhiệm vụ cơ bản 2 / 2
+            </span>
+            <h3 class="text-question" style="margin-bottom: 14px;">
+              Khi phát hiện người thân đột ngột méo miệng, yếu tay và nói khó, em nên làm gì?
+            </h3>
+
+            <div class="option-list" id="t3Step2Options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerTask3Step2('A')">
+                <span class="option-marker">A</span>
+                <span>Báo ngay cho người lớn và gọi cấp cứu 115, không trì hoãn.</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerTask3Step2('B')">
+                <span class="option-marker">B</span>
+                <span>Cho người bệnh uống nước hoặc tự uống thuốc.</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerTask3Step2('C')">
+                <span class="option-marker">C</span>
+                <span>Chờ một lúc xem triệu chứng có tự hết không.</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerTask3Step2('D')">
+                <span class="option-marker">D</span>
+                <span>Cạo gió hoặc chích máu đầu ngón tay.</span>
+              </button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <button type="button" class="btn btn-outline" onclick="resetTask3Step2()">Thử lại</button>
+              <button type="button" class="btn btn-navy" id="t3Step2NextBtn" style="display:none;" onclick="switchTaskStep(3, 3)">Sang Thử thách nâng cao (Tự chọn) →</button>
+            </div>
+
+            <div id="t3Step2Feedback" class="feedback-box" role="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhiệm vụ 3 - Thử thách nâng cao (Tự chọn) -->
+      <div id="t3Step3Panel" class="card-panel" style="display:none;">
+        <span style="display:inline-block; background:var(--amber-bg); color:#78350F; font-weight:700; font-size:16px; padding:4px 14px; border-radius:999px; margin-bottom:10px;">
+          Thử thách nâng cao • Tự chọn
+        </span>
+        <h3 class="text-question" style="margin-bottom: 8px;">
+          Em hãy chọn TẤT CẢ những việc làm phù hợp trong khi chờ nhân viên cấp cứu đến:
+        </h3>
+        <p class="text-caption">Nhấn vào các thẻ hành động an toàn bên dưới, sau đó nhấn “Kiểm tra lựa chọn”.</p>
+
+        <div class="multi-grid" id="t3ActionsGrid"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <button type="button" class="btn btn-primary" onclick="checkTask3Adv()">Kiểm tra lựa chọn</button>
+          <button type="button" class="btn btn-outline" onclick="resetTask3Adv()">Thử lại</button>
+          <button type="button" class="btn btn-navy" onclick="navigateTo('quiz')">Đến Bài kiểm tra cuối hành trình →</button>
+        </div>
+
+        <div id="t3AdvFeedback" class="feedback-box" role="status"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         KHU VỰC 5: KIỂM TRA CUỐI HÀNH TRÌNH & BÁO CÁO KẾT QUẢ
+         ====================================================================== -->
+    <section id="section-quiz" class="section-view" aria-labelledby="quizHeading">
+      <!-- Màn hình khóa bài kiểm tra khi chưa hoàn thành 6 nhiệm vụ cơ bản -->
+      <div id="quizLockedPanel" class="card-panel" style="text-align:center; padding:40px 24px;">
+        <div style="font-size: 52px; margin-bottom: 12px;" aria-hidden="true">🔒</div>
+        <h2 id="quizHeading" class="title-task" style="margin-bottom: 12px;">Bài kiểm tra cuối hành trình</h2>
+        <p class="text-body-lg" style="max-width: 680px; margin: 0 auto 20px;">
+          Em cần hoàn thành đủ <strong>6 tình huống cơ bản</strong> ở ba nhiệm vụ (Nhóm máu, Huyết áp, Phản ứng nhanh) trước khi mở khóa bài kiểm tra 10 câu.
+        </p>
+        <p id="quizLockStatusText" class="text-question" style="color: var(--teal-primary); margin-bottom: 24px;">
+          Hiện tại em đã hoàn thành: 0/6 tình huống cơ bản.
+        </p>
+        <button type="button" class="btn btn-primary" onclick="goToNextIncompleteBasic()">Tiếp tục nhiệm vụ cơ bản</button>
+      </div>
+
+      <!-- Màn hình làm bài kiểm tra 10 câu (mỗi màn hình 1 câu) -->
+      <div id="quizActivePanel" class="card-panel" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+          <span style="background:var(--navy-dark); color:var(--white); font-weight:800; font-size:18px; padding:6px 18px; border-radius:999px;" id="quizCounterBadge">
+            Câu 1 / 10
+          </span>
+          <span class="text-caption" id="quizAnsweredCount">Đã trả lời: 0/10 câu</span>
+        </div>
+
+        <!-- Thanh tiến độ 1/10 đến 10/10 -->
+        <div class="progress-track" style="background:#E2E8F0; margin-bottom:24px; height:14px;">
+          <div class="progress-fill" id="quizProgressFill" style="background:var(--teal-primary); width:10%;"></div>
+        </div>
+
+        <div class="scenario-grid" id="quizQuestionLayout">
+          <div class="visual-stage" id="quizVisualBox" style="min-height: 250px;"></div>
+          <div>
+            <h3 class="text-question" id="quizQuestionText" style="margin-bottom: 18px;"></h3>
+            <div class="option-list" id="quizOptionsList"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-top:24px; padding-top:20px; border-top:2px solid #E2E8F0;">
+          <button type="button" class="btn btn-outline" id="quizPrevBtn" onclick="changeQuizQuestion(-1)">← Câu trước</button>
+          <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            <button type="button" class="btn btn-navy" id="quizNextBtn" onclick="changeQuizQuestion(1)">Câu tiếp theo →</button>
+            <button type="button" class="btn btn-primary" id="quizSubmitBtn" onclick="prepareSubmitQuiz()">Nộp bài kiểm tra</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Màn hình Báo cáo kết quả học tập & Chứng nhận -->
+      <div id="quizResultPanel" style="display:none;">
+        <div class="card-panel">
+          <h2 class="title-task" style="margin-bottom: 8px;">Báo cáo kết quả học tập</h2>
+          <p class="text-caption">Tổng hợp kết quả thực hành và kiểm tra của em trên HEALTH LAB 8.</p>
+
+          <div class="summary-stats-grid">
+            <div class="stat-box">
+              <div class="text-caption" style="font-weight:700;">Nhiệm vụ cơ bản</div>
+              <div class="stat-number" id="resBasicStat">6/6</div>
+              <div class="text-caption">Tình huống hoàn thành</div>
+            </div>
+            <div class="stat-box">
+              <div class="text-caption" style="font-weight:700;">Thử thách nâng cao</div>
+              <div class="stat-number" id="resAdvStat">0/3</div>
+              <div class="text-caption">Phần tự chọn</div>
+            </div>
+            <div class="stat-box" style="background:#CCFBF1; border-color:var(--teal-primary);">
+              <div class="text-caption" style="font-weight:700; color:var(--navy-dark);">Điểm kiểm tra</div>
+              <div class="stat-number" id="resScoreStat">0/10</div>
+              <div class="text-caption" id="resCorrectCountText">Đúng 0/10 câu</div>
+            </div>
+          </div>
+
+          <!-- Nhận xét tổng quát dựa trên kết quả thực tế -->
+          <div class="feedback-box show" id="resOverallRemark" style="margin-bottom: 24px;"></div>
+
+          <!-- Phân tích theo 3 nhóm kiến thức -->
+          <h3 style="font-size: 22px; font-weight: 800; color: var(--navy-dark); margin-bottom: 12px;">Phân tích theo 3 nhóm nội dung</h3>
+          <div class="domain-grid" id="resDomainBreakdown"></div>
+
+          <!-- Chứng nhận hoàn thành (không chứa họ tên/thông tin cá nhân, không mô tả là chứng chỉ y tế) -->
+          <div class="certificate-frame">
+            <div style="font-size: 42px; margin-bottom: 8px;" aria-hidden="true">🏅</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--teal-primary); letter-spacing: 0.06em;">HEALTH LAB 8 • KHOA HỌC TỰ NHIÊN 8</div>
+            <h3 class="title-task" style="margin: 10px 0;">HOÀN THÀNH HÀNH TRÌNH HEALTH LAB 8</h3>
+            <p class="text-body-lg" style="max-width: 680px; margin: 0 auto 12px;">
+              Đã hoàn thành trải nghiệm học liệu số tương tác vận dụng kiến thức <em>Bài 33. Máu và hệ tuần hoàn của cơ thể người</em> vào chăm sóc, bảo vệ sức khỏe học đường.
+            </p>
+            <p class="text-caption" style="font-style: italic;">
+              Chứng nhận ghi nhận quá trình học tập giáo dục trên nền tảng số, không phải chứng chỉ đào tạo sơ cứu hay chứng nhận năng lực y tế.
+            </p>
+          </div>
+
+          <!-- Các nút hành động cuối cùng -->
+          <div class="no-print" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
+            <button type="button" class="btn btn-navy" onclick="toggleAnswerReview()">Xem lại đáp án</button>
+            <button type="button" class="btn btn-primary" onclick="retakeQuiz()">Làm lại bài kiểm tra</button>
+            <button type="button" class="btn btn-outline" onclick="exportResultsCSV()">Xuất kết quả CSV</button>
+            <button type="button" class="btn btn-outline" onclick="copyResultsText()">Sao chép kết quả</button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">In kết quả</button>
+            <button type="button" class="btn btn-danger" onclick="confirmClearAllData()">Xóa dữ liệu học tập</button>
+          </div>
+
+          <div id="exportStatusMessage" class="feedback-box" style="margin-top:16px;" role="status"></div>
+        </div>
+
+        <!-- Khu vực xem lại đáp án & lời giải ngắn gọn của từng câu -->
+        <div id="answerReviewSection" class="card-panel" style="display:none;">
+          <h3 class="title-task" style="margin-bottom: 16px;">Đáp án và lời giải chi tiết (10 câu)</h3>
+          <div id="answerReviewList" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       CHÂN TRANG & TÀI LIỆU THAM KHẢO
+       ======================================================================== -->
+  <footer>
+    <div class="footer-inner">
+      <h2 style="font-size: 20px; font-weight: 800; color: #5EEAD4; margin-bottom: 8px;">Tài liệu tham khảo</h2>
+      <p style="font-size: 16px; color: #CBD5E1; margin-bottom: 10px;">
+        Nội dung chuyên môn được xây dựng bám sát chương trình giáo dục phổ thông và đối chiếu các nguồn tham khảo dưới đây (đề nghị giáo viên bộ môn và nhân viên y tế học đường cùng thẩm định khi triển khai thực tế):
+      </p>
+      <ul class="ref-list">
+        <li>
+          <strong>Sách giáo khoa Khoa học tự nhiên 8 – Bộ sách Kết nối tri thức với cuộc sống</strong> (Bài 33: Máu và hệ tuần hoàn của cơ thể người), Nhà xuất bản Giáo dục Việt Nam.
+        </li>
+        <li>
+          <strong>Viện Huyết học – Truyền máu Trung ương</strong> – Chuyên mục Kiến thức về nhóm máu và truyền máu an toàn:
+          <a href="https://vienhuyethoc.vn" target="_blank" rel="noopener noreferrer">https://vienhuyethoc.vn</a> (Truy cập kiểm chứng cấu trúc trang: 08/12/2026).
+        </li>
+        <li>
+          <strong>Bộ Y tế Việt Nam</strong> – Cổng thông tin điện tử Bộ Y tế (Truyền thông giáo dục sức khỏe phòng chống bệnh tim mạch và đột quỵ):
+          <a href="https://moh.gov.vn" target="_blank" rel="noopener noreferrer">https://moh.gov.vn</a> (Truy cập kiểm chứng cấu trúc trang: 08/12/2026).
+        </li>
+        <li>
+          <strong>Tổ chức Y tế Thế giới (WHO)</strong> – Thông tin sức khỏe về tăng huyết áp và bệnh tim mạch (Hypertension / Cardiovascular diseases):
+          <a href="https://www.who.int/health-topics/hypertension" target="_blank" rel="noopener noreferrer">https://www.who.int/health-topics/hypertension</a> (Truy cập kiểm chứng: 08/12/2026).
+        </li>
+        <li>
+          <strong>Hiệp hội Đột quỵ Hoa Kỳ (American Stroke Association)</strong> – Tài liệu nhận biết dấu hiệu cảnh báo đột quỵ F.A.S.T.:
+          <a href="https://www.stroke.org/en/about-stroke/stroke-symptoms" target="_blank" rel="noopener noreferrer">https://www.stroke.org/en/about-stroke/stroke-symptoms</a> (Truy cập kiểm chứng: 08/12/2026).
+        </li>
+      </ul>
+
+      <div class="footer-links">
+        <div style="font-size: 16px; color: #CBD5E1;">
+          © HEALTH LAB 8 – Bác Sĩ Học Đường Số • Học liệu số KHTN 8.
+        </div>
+        <div style="display:flex; gap:20px; flex-wrap:wrap;">
+          <button type="button" class="link-btn" onclick="openModal('privacyModal')">Quyền riêng tư</button>
+          <button type="button" class="link-btn" onclick="openModal('teacherReportModal')">Báo cáo kiểm thử (Dành cho giáo viên)</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       CÁC HỘP THOẠI MODAL (QUYỀN RIÊNG TƯ, XÁC NHẬN NỘP BÀI, XÓA DỮ LIỆU, BÁO CÁO GV)
+       ======================================================================== -->
+  <!-- 1. Modal Chính sách quyền riêng tư -->
+  <div id="privacyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-box">
+      <h3 id="privacyModalTitle" class="title-task" style="margin-bottom: 14px;">Quyền riêng tư</h3>
+      <p class="text-body-lg" style="margin-bottom: 14px;">
+        HEALTH LAB 8 là học liệu giáo dục không yêu cầu đăng nhập hoặc cung cấp thông tin định danh và thông tin sức khỏe cá nhân. Các nhân vật, hồ sơ và dữ liệu y tế đều là giả định.
+      </p>
+      <p class="text-body-lg" style="margin-bottom: 14px;">
+        Học liệu chỉ lưu tiến độ và kết quả học tập cần thiết trên trình duyệt đang sử dụng nếu trình duyệt cho phép. Người dùng có thể chủ động xuất hoặc xóa kết quả.
+      </p>
+      <p class="text-body-lg" style="margin-bottom: 22px;">
+        Mã nguồn học liệu không chủ động gửi dữ liệu học tập đến máy chủ hoặc dịch vụ bên thứ ba. Nếu học liệu được triển khai trên một nền tảng lưu trữ khác, nền tảng đó có thể áp dụng chính sách dữ liệu riêng.
+      </p>
+      <button type="button" class="btn btn-primary" onclick="closeModal('privacyModal')">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- 2. Modal Xác nhận nộp bài / Xóa dữ liệu -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h3 id="confirmModalTitle" class="title-task" style="margin-bottom: 12px;">Xác nhận</h3>
+      <p id="confirmModalBody" class="text-body-lg" style="margin-bottom: 22px;"></p>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('confirmModal')">Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" id="confirmModalOkBtn">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Modal Báo cáo kiểm thử dành cho giáo viên -->
+  <div id="teacherReportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-box" style="max-width: 820px;">
+      <h3 id="teacherModalTitle" class="title-task" style="margin-bottom: 12px;">Báo cáo kiểm thử kỹ thuật & chuyên môn (Dành cho giáo viên)</h3>
+      <p class="text-caption" style="margin-bottom: 16px;">Tài liệu minh bạch trạng thái xây dựng và kiểm thử của học liệu HEALTH LAB 8.</p>
+
+      <div style="display:flex; flex-direction:column; gap:14px; font-size:17px;">
+        <div style="background:#F0FDF4; border-left:5px solid #22C55E; padding:14px; border-radius:12px;">
+          <strong>1. Nội dung đã kiểm tra bằng mã nguồn:</strong>
+          <ul style="margin-left:20px; margin-top:6px;">
+            <li>Không chứa biểu mẫu thu thập họ tên, lớp, mã học sinh, nhóm máu thật, huyết áp thật hay thông tin định danh.</li>
+            <li>Không chứa lời gọi mạng gửi dữ liệu học tập ra máy chủ ngoài (chỉ tải font chữ hiển thị tiếng Việt).</li>
+            <li>Bảng tương hợp ABO giới hạn đúng cho khối hồng cầu (O nhận O; A nhận A, O; B nhận B, O; AB nhận A, B, AB, O).</li>
+            <li>Cơ chế chấm điểm 10 câu (1 điểm/câu, không trừ điểm, làm lại không cộng dồn điểm) và xuất CSV chuẩn UTF-8 BOM.</li>
+            <li>Chỉ lưu khóa riêng <code>health_lab_8_state_v1</code> trong <code>localStorage</code> có khối <code>try/catch</code> chống lỗi khi bị chặn; nút xóa dữ liệu chỉ xóa khóa này.</li>
+          </ul>
+        </div>
+
+        <div style="background:#F0F9FF; border-left:5px solid #0D9488; padding:14px; border-radius:12px;">
+          <strong>2. Chức năng đã kiểm thử logic kịch bản:</strong>
+          <ul style="margin-left:20px; margin-top:6px;">
+            <li>Luồng hoàn thành 6 tình huống cơ bản và bỏ qua 3 thử thách nâng cao vẫn mở khóa bài kiểm tra 10 câu.</li>
+            <li>Các trường hợp làm đúng 10/10 (10 điểm), đúng 7/10 (7 điểm), sai hoặc bỏ trống toàn bộ (0 điểm).</li>
+            <li>Thao tác chọn túi khối hồng cầu bằng cả nhấp chuột, bàn phím và kéo thả.</li>
+          </ul>
+        </div>
+
+        <div style="background:#FFFBEB; border-left:5px solid #F59E0B; padding:14px; border-radius:12px;">
+          <strong>3. Chức năng chưa kiểm thử được trực tiếp trên mọi thiết bị thực tế:</strong>
+          <ul style="margin-left:20px; margin-top:6px;">
+            <li>Hành vi tải tệp <code>HEALTH_LAB_8_Ket_qua.csv</code> trong các môi trường iframe hạn chế tải xuống (đã bổ sung nút “Sao chép kết quả” dự phòng).</li>
+            <li>Hiển thị thực tế trên tất cả các dòng điện thoại màn hình nhỏ và máy tính bảng trường học.</li>
+          </ul>
+        </div>
+
+        <div style="background:#FEF2F2; border-left:5px solid #DC2626; padding:14px; border-radius:12px;">
+          <strong>4. Nội dung chuyên môn còn cần thẩm định:</strong>
+          <ul style="margin-left:20px; margin-top:6px;">
+            <li>Đề nghị giáo viên KHTN 8 và nhân viên y tế học đường rà soát lại mức độ diễn đạt mô hình tương hợp ABO và tình huống nhận biết FAST trước khi tổ chức dạy học đại trà.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px; text-align:right;">
+        <button type="button" class="btn btn-navy" onclick="closeModal('teacherReportModal')">Đóng báo cáo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MÃ NGUỒN JAVASCRIPT THUẦN TỰ CHỨA
+       ======================================================================== -->
+  <script>
+    "use strict";
+
+    /* ------------------------------------------------------------------------
+       1. KHỞI TẠO BIỂU TƯỢNG ROBOT MEDI (SVG TỰ VẼ)
+       ------------------------------------------------------------------------ */
+    const MEDI_SVG = `
+      <svg viewBox="0 0 100 100" width="88" height="88" role="img" aria-label="Robot y tế MEDI thân thiện">
+        <circle cx="50" cy="50" r="46" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/>
+        <!-- Ăng-ten chữ thập y tế -->
+        <line x1="50" y1="10" x2="50" y2="22" stroke="#164E63" stroke-width="3"/>
+        <circle cx="50" cy="9" r="5" fill="#22C55E"/>
+        <!-- Đầu robot -->
+        <rect x="24" y="22" width="52" height="40" rx="14" fill="#FFFFFF" stroke="#164E63" stroke-width="3"/>
+        <!-- Màn hình khuôn mặt -->
+        <rect x="30" y="29" width="40" height="24" rx="8" fill="#164E63"/>
+        <circle cx="41" cy="40" r="3.5" fill="#5EEAD4"/>
+        <circle cx="59" cy="40" r="3.5" fill="#5EEAD4"/>
+        <path d="M44 46 Q50 51 56 46" stroke="#5EEAD4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Thân robot -->
+        <rect x="30" y="65" width="40" height="22" rx="9" fill="#0D9488"/>
+        <rect x="47" y="70" width="6" height="12" rx="1.5" fill="#FFFFFF"/>
+        <rect x="44" y="73" width="12" height="6" rx="1.5" fill="#FFFFFF"/>
+      </svg>
+    `;
+
+    /* ------------------------------------------------------------------------
+       2. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ CỤC BỘ AN TOÀN (CHỈ LƯU KHÓA RIÊNG)
+       ------------------------------------------------------------------------ */
+    const STORAGE_KEY = "health_lab_8_state_v1";
+
+    function createDefaultState() {
+      return {
+        basicCompleted: {
+          t1_1: false,
+          t1_2: false,
+          t2_1: false,
+          t2_2: false,
+          t3_1: false,
+          t3_2: false
+        },
+        advCompleted: {
+          t1_adv: false,
+          t2_adv: false,
+          t3_adv: false
+        },
+        quiz: {
+          answers: Array(10).fill(null),
+          submitted: false,
+          score: null,
+          submissionsCount: 0
+        }
+      };
+    }
+
+    let appState = createDefaultState();
+    let storageAvailable = true;
+
+    function loadStateSafely() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          appState = {
+            basicCompleted: Object.assign(def.basicCompleted, parsed.basicCompleted || {}),
+            advCompleted: Object.assign(def.advCompleted, parsed.advCompleted || {}),
+            quiz: Object.assign(def.quiz, parsed.quiz || {})
+          };
+          if (!Array.isArray(appState.quiz.answers) || appState.quiz.answers.length !== 10) {
+            appState.quiz.answers = Array(10).fill(null);
+          }
+        }
+      } catch (e) {
+        storageAvailable = false;
+        const notice = document.getElementById("storageNotice");
+        if (notice) notice.style.display = "block";
+      }
+    }
+
+    function saveStateSafely() {
+      if (!storageAvailable) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        storageAvailable = false;
+        const notice = document.getElementById("storageNotice");
+        if (notice) notice.style.display = "block";
+      }
+    }
+
+    function countBasicDone() {
+      return Object.values(appState.basicCompleted).filter(Boolean).length;
+    }
+
+    function countAdvDone() {
+      return Object.values(appState.advCompleted).filter(Boolean).length;
+    }
+
+    /* ------------------------------------------------------------------------
+       3. ĐIỀU HƯỚNG & CẬP NHẬT GIAO DIỆN TIẾN ĐỘ
+       ------------------------------------------------------------------------ */
+    let currentSection = "home";
+
+    function navigateTo(sectionId) {
+      currentSection = sectionId;
+      document.querySelectorAll(".section-view").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById("section-" + sectionId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === sectionId);
+      });
+
+      if (sectionId === "quiz") {
+        renderQuizArea();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateGlobalUI() {
+      const basicCount = countBasicDone();
+      const pct = Math.round((basicCount / 6) * 100);
+
+      document.getElementById("globalProgressText").textContent = `Tiến độ cơ bản: ${basicCount}/6 tình huống`;
+      document.getElementById("globalProgressFill").style.width = `${pct}%`;
+      document.getElementById("globalProgressBarWrap").setAttribute("aria-valuenow", String(basicCount));
+
+      // Cập nhật thẻ ở Trang chủ
+      const t1Count = (appState.basicCompleted.t1_1 ? 1 : 0) + (appState.basicCompleted.t1_2 ? 1 : 0);
+      const t2Count = (appState.basicCompleted.t2_1 ? 1 : 0) + (appState.basicCompleted.t2_2 ? 1 : 0);
+      const t3Count = (appState.basicCompleted.t3_1 ? 1 : 0) + (appState.basicCompleted.t3_2 ? 1 : 0);
+
+      document.getElementById("badgeTask1").textContent = `Nhiệm vụ 1 • ${t1Count}/2 cơ bản ${t1Count === 2 ? "✓" : ""}`;
+      document.getElementById("badgeTask2").textContent = `Nhiệm vụ 2 • ${t2Count}/2 cơ bản ${t2Count === 2 ? "✓" : ""}`;
+      document.getElementById("badgeTask3").textContent = `Nhiệm vụ 3 • ${t3Count}/2 cơ bản ${t3Count === 2 ? "✓" : ""}`;
+
+      // Cập nhật trạng thái các tab trong từng nhiệm vụ
+      setTabDone("t1Tab1", appState.basicCompleted.t1_1);
+      setTabDone("t1Tab2", appState.basicCompleted.t1_2);
+      setTabDone("t1Tab3", appState.advCompleted.t1_adv);
+
+      setTabDone("t2Tab1", appState.basicCompleted.t2_1);
+      setTabDone("t2Tab2", appState.basicCompleted.t2_2);
+      setTabDone("t2Tab3", appState.advCompleted.t2_adv);
+
+      setTabDone("t3Tab1", appState.basicCompleted.t3_1);
+      setTabDone("t3Tab2", appState.basicCompleted.t3_2);
+      setTabDone("t3Tab3", appState.advCompleted.t3_adv);
+    }
+
+    function setTabDone(id, isDone) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("done", Boolean(isDone));
+    }
+
+    function switchTaskStep(taskNum, stepNum) {
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`t${taskNum}Tab${i}`);
+        if (tab) tab.classList.toggle("active", i === stepNum);
+      }
+
+      if (taskNum === 1) {
+        if (stepNum === 1 || stepNum === 2) {
+          document.getElementById("t1BasicPanel").style.display = "block";
+          document.getElementById("t1AdvPanel").style.display = "none";
+          loadTask1Scenario(stepNum);
+        } else {
+          document.getElementById("t1BasicPanel").style.display = "none";
+          document.getElementById("t1AdvPanel").style.display = "block";
+        }
+      } else if (taskNum === 2) {
+        document.getElementById("t2Step1Panel").style.display = stepNum === 1 ? "block" : "none";
+        document.getElementById("t2Step2Panel").style.display = stepNum === 2 ? "block" : "none";
+        document.getElementById("t2Step3Panel").style.display = stepNum === 3 ? "block" : "none";
+      } else if (taskNum === 3) {
+        document.getElementById("t3Step1Panel").style.display = stepNum === 1 ? "block" : "none";
+        document.getElementById("t3Step2Panel").style.display = stepNum === 2 ? "block" : "none";
+        document.getElementById("t3Step3Panel").style.display = stepNum === 3 ? "block" : "none";
+      }
+    }
+
+    function goToNextIncompleteBasic() {
+      if (!appState.basicCompleted.t1_1) { navigateTo("task1"); switchTaskStep(1, 1); return; }
+      if (!appState.basicCompleted.t1_2) { navigateTo("task1"); switchTaskStep(1, 2); return; }
+      if (!appState.basicCompleted.t2_1) { navigateTo("task2"); switchTaskStep(2, 1); return; }
+      if (!appState.basicCompleted.t2_2) { navigateTo("task2"); switchTaskStep(2, 2); return; }
+      if (!appState.basicCompleted.t3_1) { navigateTo("task3"); switchTaskStep(3, 1); return; }
+      if (!appState.basicCompleted.t3_2) { navigateTo("task3"); switchTaskStep(3, 2); return; }
+      navigateTo("quiz");
+    }
+
+    /* ------------------------------------------------------------------------
+       4. LOGIC NHIỆM VỤ 1 – NGÂN HÀNG MÁU THÔNG MINH
+       ------------------------------------------------------------------------ */
+    let currentT1Step = 1; // 1: An (A), 2: Bình (B)
+    let selectedBags = new Set();
+
+    function loadTask1Scenario(step) {
+      currentT1Step = step;
+      selectedBags.clear();
+      syncBloodBagsUI();
+
+      const fb = document.getElementById("t1BasicFeedback");
+      fb.className = "feedback-box";
+      fb.innerHTML = "";
+      document.getElementById("t1NextWrap").style.display = "none";
+
+      if (step === 1) {
+        document.getElementById("t1StepBadge").textContent = "Nhiệm vụ cơ bản 1 / 2";
+        document.getElementById("t1ProfileName").textContent = "Nhân vật: An";
+        document.getElementById("t1ProfileBlood").textContent = "Nhóm máu: A";
+        document.getElementById("t1PromptTitle").textContent =
+          "Nhân vật giả định An có nhóm máu A. Hãy chọn tất cả các nhóm khối hồng cầu tương hợp trong phạm vi mô hình ABO.";
+        renderRbcDiagram("A", "normal");
+      } else {
+        document.getElementById("t1StepBadge").textContent = "Nhiệm vụ cơ bản 2 / 2";
+        document.getElementById("t1ProfileName").textContent = "Nhân vật: Bình";
+        document.getElementById("t1ProfileBlood").textContent = "Nhóm máu: B";
+        document.getElementById("t1PromptTitle").textContent =
+          "Nhân vật giả định Bình có nhóm máu B. Hãy chọn tất cả các nhóm khối hồng cầu tương hợp theo hệ ABO.";
+        renderRbcDiagram("B", "normal");
+      }
+    }
+
+    function renderRbcDiagram(bloodGroup, mode) {
+      const container = document.getElementById("t1RbcDiagram");
+      const title = document.getElementById("t1RbcTitle");
+      if (mode === "clump") {
+        title.textContent = "NGUY CƠ NGƯNG KẾT HỒNG CẦU";
+        container.innerHTML = `
+          <circle cx="375" cy="120" r="24" fill="#FCA5A5" stroke="#DC2626" stroke-width="2.5"/>
+          <circle cx="412" cy="115" r="24" fill="#FCA5A5" stroke="#DC2626" stroke-width="2.5"/>
+          <circle cx="395" cy="148" r="24" fill="#FCA5A5" stroke="#DC2626" stroke-width="2.5"/>
+          <path d="M350 96 L435 170 M435 96 L350 170" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>
+          <text x="401" y="202" text-anchor="middle" fill="#991B1B" font-weight="700" font-size="14">Kháng thể gặp kháng nguyên</text>
+          <text x="401" y="222" text-anchor="middle" fill="#991B1B" font-weight="700" font-size="14">tương ứng → Gây kết dính!</text>
+        `;
+      } else {
+        title.textContent = `HỒNG CẦU NHÓM ${bloodGroup}`;
+        const antigenLabel = bloodGroup === "A" ? "Có kháng nguyên A trên bề mặt" : "Có kháng nguyên B trên bề mặt";
+        const markerColor = bloodGroup === "A" ? "#DC2626" : "#D97706";
+        container.innerHTML = `
+          <circle cx="401" cy="126" r="40" fill="#FEE2E2" stroke="${markerColor}" stroke-width="4"/>
+          <circle cx="401" cy="126" r="22" fill="#FECACA"/>
+          <polygon points="401,74 393,88 409,88" fill="${markerColor}"/>
+          <polygon points="401,178 393,164 409,164" fill="${markerColor}"/>
+          <polygon points="349,126 363,118 363,134" fill="${markerColor}"/>
+          <polygon points="453,126 439,118 439,134" fill="${markerColor}"/>
+          <text x="401" y="206" text-anchor="middle" fill="#164E63" font-weight="700" font-size="14">${antigenLabel}</text>
+          <text x="401" y="226" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="14">Cần chọn túi không bị ngưng kết</text>
+        `;
+      }
+    }
+
+    function toggleBloodBag(bag) {
+      if (selectedBags.has(bag)) {
+        selectedBags.delete(bag);
+      } else {
+        selectedBags.add(bag);
+      }
+      syncBloodBagsUI();
+    }
+
+    function syncBloodBagsUI() {
+      document.querySelectorAll(".blood-bag-item").forEach(el => {
+        const bag = el.dataset.bag;
+        const isSel = selectedBags.has(bag);
+        el.classList.toggle("selected", isSel);
+        el.setAttribute("aria-pressed", String(isSel));
+      });
+      const summary = document.getElementById("selectedBagsSummary");
+      if (selectedBags.size === 0) {
+        summary.textContent = "Chưa chọn túi khối hồng cầu nào";
+      } else {
+        summary.innerHTML = `Đã chọn: <strong style="color:#0D9488; font-size:18px;">Khối hồng cầu nhóm ${Array.from(selectedBags).join(", ")}</strong>`;
+      }
+    }
+
+    // Khởi tạo kéo thả (Drag & Drop) cho túi khối hồng cầu
+    function initBloodDragAndDrop() {
+      const dropZone = document.getElementById("bloodDropZone");
+      document.querySelectorAll(".blood-bag-item").forEach(item => {
+        item.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", item.dataset.bag);
+        });
+      });
+
+      dropZone.addEventListener("dragover", e => {
+        e.preventDefault();
+        dropZone.classList.add("drag-over");
+      });
+
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("drag-over");
+      });
+
+      dropZone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+        const bag = e.dataTransfer.getData("text/plain");
+        if (bag && !selectedBags.has(bag)) {
+          selectedBags.add(bag);
+          syncBloodBagsUI();
+        }
+      });
+    }
+
+    function checkTask1Basic() {
+      const fb = document.getElementById("t1BasicFeedback");
+      if (selectedBags.size === 0) {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `<div class="feedback-title">⚠️ Chưa chọn túi khối hồng cầu</div><p class="text-body-lg">Em hãy nhấn chọn hoặc kéo thả ít nhất một túi khối hồng cầu vào khay phân tích trước khi kiểm tra.</p>`;
+        return;
+      }
+
+      const expected = currentT1Step === 1 ? ["A", "O"] : ["B", "O"];
+      const chosen = Array.from(selectedBags);
+      const isExact = chosen.length === expected.length && expected.every(b => selectedBags.has(b));
+
+      if (isExact) {
+        if (currentT1Step === 1) {
+          appState.basicCompleted.t1_1 = true;
+          renderRbcDiagram("A", "normal");
+          fb.className = "feedback-box success show";
+          fb.innerHTML = `
+            <div class="feedback-title">✅ Chính xác! Khối hồng cầu nhóm A và O</div>
+            <p class="text-body-lg">
+              Trong mô hình ABO, người nhận nhóm A có kháng thể anti-B trong huyết tương nên có thể nhận khối hồng cầu nhóm <strong>A</strong> (cùng nhóm) và nhóm <strong>O</strong> (không có kháng nguyên A, B trên hồng cầu).
+            </p>
+          `;
+          document.getElementById("t1NextBtn").textContent = "Sang Cơ bản 2: Hồ sơ Bình →";
+        } else {
+          appState.basicCompleted.t1_2 = true;
+          renderRbcDiagram("B", "normal");
+          fb.className = "feedback-box success show";
+          fb.innerHTML = `
+            <div class="feedback-title">✅ Chính xác! Khối hồng cầu nhóm B và O</div>
+            <p class="text-body-lg">
+              Trong mô hình ABO, người nhận nhóm B có kháng thể anti-A trong huyết tương nên có thể nhận khối hồng cầu nhóm <strong>B</strong> và nhóm <strong>O</strong>.
+            </p>
+          `;
+          document.getElementById("t1NextBtn").textContent = "Sang Thử thách nâng cao (Tự chọn) →";
+        }
+        saveStateSafely();
+        updateGlobalUI();
+        document.getElementById("t1NextWrap").style.display = "block";
+      } else {
+        // Minh họa nguy cơ ngưng kết hồng cầu khi chọn không tương hợp
+        const targetGroup = currentT1Step === 1 ? "A" : "B";
+        renderRbcDiagram(targetGroup, "clump");
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ Chưa chính xác – Lưu ý nguy cơ ngưng kết hồng cầu</div>
+          <p class="text-body-lg">
+            Nếu chọn thiếu hoặc chọn nhóm có kháng nguyên tương ứng với kháng thể trong huyết tương người nhận nhóm <strong>${targetGroup}</strong>, hồng cầu sẽ bị kết dính (ngưng kết). Em hãy điều chỉnh lại lựa chọn nhé!
+          </p>
+        `;
+      }
+    }
+
+    function resetTask1Basic() {
+      loadTask1Scenario(currentT1Step);
+    }
+
+    function advanceTask1() {
+      if (currentT1Step === 1) {
+        switchTaskStep(1, 2);
+      } else {
+        switchTaskStep(1, 3);
+      }
+    }
+
+    function answerTask1Adv(choice) {
+      const optTrue = document.getElementById("t1AdvOptTrue");
+      const optFalse = document.getElementById("t1AdvOptFalse");
+      optTrue.className = "option-btn";
+      optFalse.className = "option-btn";
+
+      const fb = document.getElementById("t1AdvFeedback");
+      if (choice === false) {
+        optFalse.classList.add("correct");
+        appState.advCompleted.t1_adv = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Chính xác! Nhận định này là SAI</div>
+          <p class="text-body-lg">
+            Sự tương hợp ABO chỉ là một phần của quy trình bảo đảm an toàn truyền máu; trong thực tế còn phải xem xét yếu tố <strong>Rh</strong>, các kháng nguyên khác và thực hiện đầy đủ xét nghiệm tương hợp theo quy định y tế.
+          </p>
+        `;
+      } else {
+        optTrue.classList.add("incorrect");
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ Chưa chính xác!</div>
+          <p class="text-body-lg">
+            Không thể truyền máu mà bỏ qua xét nghiệm. Ngoài hệ ABO còn có yếu tố Rh và nhiều yếu tố miễn dịch khác cần được nhân viên y tế kiểm tra kỹ lưỡng.
+          </p>
+        `;
+      }
+    }
+
+    function resetTask1Adv() {
+      document.getElementById("t1AdvOptTrue").className = "option-btn";
+      document.getElementById("t1AdvOptFalse").className = "option-btn";
+      const fb = document.getElementById("t1AdvFeedback");
+      fb.className = "feedback-box";
+      fb.innerHTML = "";
+    }
+
+    /* ------------------------------------------------------------------------
+       5. LOGIC NHIỆM VỤ 2 – BÍ MẬT CỦA HUYẾT ÁP
+       ------------------------------------------------------------------------ */
+    function checkTask2Step1() {
+      const v118 = document.getElementById("bpSelect118").value;
+      const v76 = document.getElementById("bpSelect76").value;
+      const fb = document.getElementById("t2Step1Feedback");
+
+      if (!v118 || !v76) {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `<div class="feedback-title">⚠️ Chưa chọn đủ thông tin</div><p class="text-body-lg">Em hãy chọn ý nghĩa cho cả hai chỉ số 118 và 76 trước khi kiểm tra.</p>`;
+        return;
+      }
+
+      if (v118 === "systolic" && v76 === "diastolic") {
+        appState.basicCompleted.t2_1 = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Chính xác!</div>
+          <p class="text-body-lg">
+            • <strong>118 mmHg</strong> là <strong>huyết áp tâm thu</strong>: áp lực trong động mạch khi tâm thất co đẩy máu vào động mạch.<br>
+            • <strong>76 mmHg</strong> là <strong>huyết áp tâm trương</strong>: áp lực trong động mạch khi tim giãn giữa các nhịp co.
+          </p>
+        `;
+        document.getElementById("t2Step1Next").style.display = "block";
+      } else {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ Chưa chính xác</div>
+          <p class="text-body-lg">
+            Gợi ý: Khi tâm thất co đẩy máu đi, áp lực trong động mạch đạt mức cao hơn (chỉ số trên); khi tim giãn ra, áp lực giảm xuống mức thấp hơn (chỉ số dưới).
+          </p>
+        `;
+      }
+    }
+
+    function resetTask2Step1() {
+      document.getElementById("bpSelect118").value = "";
+      document.getElementById("bpSelect76").value = "";
+      document.getElementById("t2Step1Feedback").className = "feedback-box";
+      document.getElementById("t2Step1Next").style.display = "none";
+    }
+
+    function answerTask2Step2(opt) {
+      document.querySelectorAll("#t2Step2Options .option-btn").forEach(btn => {
+        btn.className = "option-btn";
+        if (btn.dataset.opt === opt) {
+          btn.classList.add(opt === "B" ? "correct" : "incorrect");
+        }
+      });
+
+      const fb = document.getElementById("t2Step2Feedback");
+      if (opt === "B") {
+        appState.basicCompleted.t2_2 = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Chính xác! Phương án B</div>
+          <p class="text-body-lg">
+            Hoạt động thể chất, cảm xúc và nhiều yếu tố khác có thể làm huyết áp thay đổi tạm thời. Một lần đo ngay sau khi vận động không đủ để tự chẩn đoán bệnh.
+          </p>
+        `;
+        document.getElementById("t2Step2NextBtn").style.display = "inline-flex";
+      } else {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ Chưa phù hợp</div>
+          <p class="text-body-lg">
+            Sau khi vận động thể thao, tim đập nhanh hơn nên huyết áp thường tăng tạm thời. Không được kết luận bệnh hay tự ý dùng thuốc chỉ từ một lần đo này.
+          </p>
+        `;
+      }
+    }
+
+    function resetTask2Step2() {
+      document.querySelectorAll("#t2Step2Options .option-btn").forEach(btn => btn.className = "option-btn");
+      document.getElementById("t2Step2Feedback").className = "feedback-box";
+      document.getElementById("t2Step2NextBtn").style.display = "none";
+    }
+
+    // Dữ liệu thẻ thói quen Nhiệm vụ 2 nâng cao
+    const HABITS_DATA = [
+      { id: "h1", text: "Vận động phù hợp", good: true, note: "Vận động đều đặn giúp cơ tim khỏe hơn và mạch máu đàn hồi tốt." },
+      { id: "h2", text: "Ngủ đủ giấc", good: true, note: "Ngủ đủ giấc giúp hệ tim mạch được nghỉ ngơi và phục hồi." },
+      { id: "h3", text: "Ăn uống cân đối, hạn chế ăn quá mặn", good: true, note: "Giảm ăn mặn giúp tránh giữ nước và giảm áp lực lên thành mạch." },
+      { id: "h4", text: "Không hút thuốc lá hoặc sử dụng thuốc lá điện tử", good: true, note: "Tránh được các chất độc hại làm tổn thương mạch máu và tim." },
+      { id: "h5", text: "Thường xuyên thức khuya", good: false, note: "Thức khuya kéo dài gây căng thẳng cho hệ thần kinh và tim mạch." },
+      { id: "h6", text: "Ít vận động", good: false, note: "Ít vận động làm giảm sức bền của hệ tuần hoàn." },
+      { id: "h7", text: "Tự sử dụng thuốc khi chưa có chỉ định", good: false, note: "Tuyệt đối không tự dùng thuốc khi chưa có chỉ định của bác sĩ." }
+    ];
+    let selectedHabits = new Set();
+
+    function renderHabitsGrid() {
+      const grid = document.getElementById("t2HabitsGrid");
+      grid.innerHTML = HABITS_DATA.map(h => `
+        <button type="button" class="multi-card ${selectedHabits.has(h.id) ? "selected" : ""}" data-hid="${h.id}" onclick="toggleHabit('${h.id}')">
+          <span style="font-size:22px;">${selectedHabits.has(h.id) ? "☑️" : "⬜"}</span>
+          <span>${h.text}</span>
+        </button>
+      `).join("");
+    }
+
+    function toggleHabit(id) {
+      if (selectedHabits.has(id)) selectedHabits.delete(id);
+      else selectedHabits.add(id);
+      renderHabitsGrid();
+    }
+
+    function checkTask2Adv() {
+      const fb = document.getElementById("t2AdvFeedback");
+      const goodIds = HABITS_DATA.filter(h => h.good).map(h => h.id);
+      const isExact = selectedHabits.size === goodIds.length && goodIds.every(id => selectedHabits.has(id));
+
+      document.querySelectorAll("#t2HabitsGrid .multi-card").forEach(card => {
+        const h = HABITS_DATA.find(item => item.id === card.dataset.hid);
+        if (selectedHabits.has(h.id)) {
+          card.classList.add(h.good ? "correct-mark" : "wrong-mark");
+        }
+      });
+
+      const detailsHtml = HABITS_DATA.map(h =>
+        `<li><strong>${h.text}:</strong> ${h.good ? "✅ Có lợi" : "❌ Không có lợi"} – ${h.note}</li>`
+      ).join("");
+
+      if (isExact) {
+        appState.advCompleted.t2_adv = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Tuyệt vời! Em đã chọn đúng cả 4 thói quen có lợi</div>
+          <ul style="margin-left:20px; font-size:18px; margin-top:8px;">${detailsHtml}</ul>
+        `;
+      } else {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ MEDI giải thích từng thẻ để em điều chỉnh:</div>
+          <ul style="margin-left:20px; font-size:18px; margin-top:8px;">${detailsHtml}</ul>
+        `;
+      }
+    }
+
+    function resetTask2Adv() {
+      selectedHabits.clear();
+      renderHabitsGrid();
+      document.getElementById("t2AdvFeedback").className = "feedback-box";
+    }
+
+    /* ------------------------------------------------------------------------
+       6. LOGIC NHIỆM VỤ 3 – PHẢN ỨNG NHANH, HÀNH ĐỘNG ĐÚNG
+       ------------------------------------------------------------------------ */
+    let checkedFastSigns = new Set();
+
+    function toggleFastSign(letter) {
+      checkedFastSigns.add(letter);
+      document.querySelectorAll("#fastCardsContainer .fast-card").forEach(card => {
+        if (checkedFastSigns.has(card.dataset.fast)) {
+          card.classList.add("checked");
+        }
+      });
+
+      const fb = document.getElementById("t3Step1Feedback");
+      if (checkedFastSigns.size === 4) {
+        appState.basicCompleted.t3_1 = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Em đã nhận diện đủ 4 dấu hiệu cảnh báo FAST!</div>
+          <p class="text-body-lg">
+            <strong>Lưu ý khoa học:</strong> FAST là công cụ hỗ trợ nhận biết một số dấu hiệu cảnh báo đột quỵ (Khuôn mặt – Cánh tay – Lời nói – Thời gian), không phải công cụ chẩn đoán và không bao quát mọi biểu hiện đột quỵ. Chỉ cần nghi ngờ có dấu hiệu đột quỵ đã cần tìm hỗ trợ cấp cứu ngay.
+          </p>
+        `;
+        document.getElementById("t3Step1NextBtn").style.display = "inline-flex";
+      } else {
+        fb.className = "feedback-box show";
+        fb.innerHTML = `<p class="text-body-lg">Đã nhận diện <strong>${checkedFastSigns.size}/4</strong> thẻ FAST. Hãy nhấn tiếp các thẻ còn lại.</p>`;
+      }
+    }
+
+    function resetTask3Step1() {
+      checkedFastSigns.clear();
+      document.querySelectorAll("#fastCardsContainer .fast-card").forEach(c => c.classList.remove("checked"));
+      document.getElementById("t3Step1Feedback").className = "feedback-box";
+      document.getElementById("t3Step1NextBtn").style.display = "none";
+    }
+
+    function answerTask3Step2(opt) {
+      document.querySelectorAll("#t3Step2Options .option-btn").forEach(btn => {
+        btn.className = "option-btn";
+        if (btn.dataset.opt === opt) {
+          btn.classList.add(opt === "A" ? "correct" : "incorrect");
+        }
+      });
+
+      const fb = document.getElementById("t3Step2Feedback");
+      if (opt === "A") {
+        appState.basicCompleted.t3_2 = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Chính xác! Phương án A</div>
+          <p class="text-body-lg">
+            Đột quỵ là tình trạng cấp cứu. Cần gọi cấp cứu ngay, không trì hoãn bằng các biện pháp dân gian (như cạo gió, chích máu đầu ngón tay) hoặc tự sử dụng thuốc.
+          </p>
+        `;
+        document.getElementById("t3Step2NextBtn").style.display = "inline-flex";
+      } else {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ Hành động này không an toàn!</div>
+          <p class="text-body-lg">
+            Đột quỵ là tình trạng cấp cứu khẩn cấp. Cho uống nước/thuốc dễ gây sặc, còn chờ đợi hay cạo gió, chích máu đầu ngón tay làm mất thời gian cấp cứu quý giá.
+          </p>
+        `;
+      }
+    }
+
+    function resetTask3Step2() {
+      document.querySelectorAll("#t3Step2Options .option-btn").forEach(btn => btn.className = "option-btn");
+      document.getElementById("t3Step2Feedback").className = "feedback-box";
+      document.getElementById("t3Step2NextBtn").style.display = "none";
+    }
+
+    // Dữ liệu thẻ hành động Nhiệm vụ 3 nâng cao
+    const STROKE_ACTIONS_DATA = [
+      { id: "s1", text: "Báo người lớn và gọi 115 ngay.", good: true, note: "Hành động ưu tiên hàng đầu để kích hoạt cấp cứu y tế." },
+      { id: "s2", text: "Ghi nhận thời điểm xuất hiện triệu chứng hoặc thời điểm cuối cùng người bệnh còn bình thường, nếu biết.", good: true, note: "Thông tin rất quan trọng giúp nhân viên y tế đánh giá và xử trí." },
+      { id: "s3", text: "Giúp người bệnh ở nơi an toàn, theo dõi tình trạng và làm theo hướng dẫn của nhân viên cấp cứu.", good: true, note: "Bảo đảm an toàn cho người bệnh trong lúc chờ hỗ trợ chuyên môn." },
+      { id: "s4", text: "Không cho ăn, uống hoặc tự ý dùng thuốc.", good: true, note: "Tránh nguy cơ sặc đường thở và biến chứng." },
+      { id: "s5", text: "Chờ người bệnh tự hồi phục rồi mới gọi hỗ trợ.", good: false, note: "Trì hoãn cấp cứu làm tăng nguy cơ tổn thương não." },
+      { id: "s6", text: "Tự ý cho người bệnh uống aspirin.", good: false, note: "Tuyệt đối không tự ý dùng thuốc vì có thể gây nguy hiểm nếu là xuất huyết não." },
+      { id: "s7", text: "Chích máu đầu ngón tay.", good: false, note: "Không có cơ sở khoa học và làm chậm thời gian đưa đi cấp cứu." }
+    ];
+    let selectedStrokeActions = new Set();
+
+    function renderStrokeActionsGrid() {
+      const grid = document.getElementById("t3ActionsGrid");
+      grid.innerHTML = STROKE_ACTIONS_DATA.map(a => `
+        <button type="button" class="multi-card ${selectedStrokeActions.has(a.id) ? "selected" : ""}" data-sid="${a.id}" onclick="toggleStrokeAction('${a.id}')">
+          <span style="font-size:22px;">${selectedStrokeActions.has(a.id) ? "☑️" : "⬜"}</span>
+          <span>${a.text}</span>
+        </button>
+      `).join("");
+    }
+
+    function toggleStrokeAction(id) {
+      if (selectedStrokeActions.has(id)) selectedStrokeActions.delete(id);
+      else selectedStrokeActions.add(id);
+      renderStrokeActionsGrid();
+    }
+
+    function checkTask3Adv() {
+      const fb = document.getElementById("t3AdvFeedback");
+      const goodIds = STROKE_ACTIONS_DATA.filter(a => a.good).map(a => a.id);
+      const isExact = selectedStrokeActions.size === goodIds.length && goodIds.every(id => selectedStrokeActions.has(id));
+
+      document.querySelectorAll("#t3ActionsGrid .multi-card").forEach(card => {
+        const a = STROKE_ACTIONS_DATA.find(item => item.id === card.dataset.sid);
+        if (selectedStrokeActions.has(a.id)) {
+          card.classList.add(a.good ? "correct-mark" : "wrong-mark");
+        }
+      });
+
+      const detailsHtml = STROKE_ACTIONS_DATA.map(a =>
+        `<li><strong>${a.text}</strong> → ${a.good ? "✅ Phù hợp" : "❌ Không phù hợp"} (${a.note})</li>`
+      ).join("");
+
+      if (isExact) {
+        appState.advCompleted.t3_adv = true;
+        saveStateSafely();
+        updateGlobalUI();
+        fb.className = "feedback-box success show";
+        fb.innerHTML = `
+          <div class="feedback-title">✅ Xuất sắc! Em đã chọn đúng cả 4 hành động an toàn</div>
+          <ul style="margin-left:20px; font-size:18px; margin-top:8px;">${detailsHtml}</ul>
+        `;
+      } else {
+        fb.className = "feedback-box warning show";
+        fb.innerHTML = `
+          <div class="feedback-title">⚠️ MEDI giải thích từng hành động để em điều chỉnh:</div>
+          <ul style="margin-left:20px; font-size:18px; margin-top:8px;">${detailsHtml}</ul>
+        `;
+      }
+    }
+
+    function resetTask3Adv() {
+      selectedStrokeActions.clear();
+      renderStrokeActionsGrid();
+      document.getElementById("t3AdvFeedback").className = "feedback-box";
+    }
+
+    /* ------------------------------------------------------------------------
+       7. BÀI KIỂM TRA 10 CÂU TRẮC NGHIỆM (ĐÚNG NGUYÊN VĂN ĐỀ BÀI)
+       ------------------------------------------------------------------------ */
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        domain: "blood",
+        question: "Câu 1. Trong mô hình tương hợp ABO đối với khối hồng cầu, người nhận nhóm máu A có thể nhận từ những nhóm nào?",
+        options: ["A. A và B.", "B. A và O.", "C. B và AB.", "D. Chỉ AB."],
+        correctIndex: 1,
+        explanation: "Trong mô hình ABO đối với khối hồng cầu, người nhận nhóm A có thể nhận từ nhóm A và nhóm O.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/><text x="160" y="65" text-anchor="middle" fill="#164E63" font-weight="800" font-size="22">Người nhận: Nhóm A</text><text x="160" y="110" text-anchor="middle" fill="#DC2626" font-weight="700" font-size="18">Mô hình khối hồng cầu ABO</text><text x="160" y="148" text-anchor="middle" fill="#475569" font-size="16">Chọn các nhóm tương hợp</text></svg>`
+      },
+      {
+        id: 2,
+        domain: "blood",
+        question: "Câu 2. Trong mô hình tương hợp ABO đối với khối hồng cầu, người nhận nhóm máu O có thể nhận từ nhóm nào?",
+        options: ["A. A.", "B. B.", "C. AB.", "D. O."],
+        correctIndex: 3,
+        explanation: "Trong mô hình ABO, huyết tương người nhóm O có cả kháng thể anti-A và anti-B nên chỉ nhận được khối hồng cầu nhóm O.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/><text x="160" y="65" text-anchor="middle" fill="#164E63" font-weight="800" font-size="22">Người nhận: Nhóm O</text><text x="160" y="110" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="18">Mô hình khối hồng cầu ABO</text><text x="160" y="148" text-anchor="middle" fill="#475569" font-size="16">Chọn nhóm tương hợp</text></svg>`
+      },
+      {
+        id: 3,
+        domain: "blood",
+        question: "Câu 3. Vì sao không thể chỉ dựa vào nhóm máu ABO để quyết định truyền máu trong thực tế?",
+        options: [
+          "A. Vì còn phải xem xét các yếu tố khác và thực hiện xét nghiệm tương hợp.",
+          "B. Vì mọi nhóm máu đều giống nhau.",
+          "C. Vì nhóm máu không liên quan đến truyền máu.",
+          "D. Vì chỉ cần dựa vào tuổi của người nhận."
+        ],
+        correctIndex: 0,
+        explanation: "Ngoài hệ ABO còn cần xem xét yếu tố Rh, các kháng nguyên khác và thực hiện xét nghiệm tương hợp theo quy định y tế.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FFFFFF" stroke="#164E63" stroke-width="3"/><text x="160" y="75" text-anchor="middle" fill="#164E63" font-weight="800" font-size="20">AN TOÀN TRUYỀN MÁU</text><text x="160" y="118" text-anchor="middle" fill="#0D9488" font-weight="700" font-size="18">ABO + Rh + Xét nghiệm</text></svg>`
+      },
+      {
+        id: 4,
+        domain: "bp",
+        question: "Câu 4. Máy đo huyết áp của một nhân vật giả định hiển thị 120/80 mmHg. Chỉ số 120 biểu thị điều gì?",
+        options: ["A. Nhịp tim.", "B. Nhiệt độ cơ thể.", "C. Huyết áp tâm thu.", "D. Huyết áp tâm trương."],
+        correctIndex: 2,
+        explanation: "Chỉ số trên (120 mmHg) biểu thị huyết áp tâm thu – áp lực trong động mạch khi tâm thất co.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="65" y="16" width="190" height="168" rx="20" fill="#164E63"/><rect x="85" y="34" width="150" height="106" rx="12" fill="#ECFDF5"/><text x="160" y="80" text-anchor="middle" fill="#DC2626" font-weight="800" font-size="32">120</text><text x="160" y="122" text-anchor="middle" fill="#0D9488" font-weight="800" font-size="28">80 mmHg</text></svg>`
+      },
+      {
+        id: 5,
+        domain: "bp",
+        question: "Câu 5. Một học sinh vừa chạy bộ xong và có kết quả đo huyết áp khác với lúc nghỉ ngơi. Nhận định nào phù hợp?",
+        options: [
+          "A. Có thể kết luận ngay học sinh mắc bệnh.",
+          "B. Không thể tự chẩn đoán bệnh chỉ từ một lần đo trong điều kiện này.",
+          "C. Học sinh phải tự uống thuốc.",
+          "D. Mọi sự thay đổi huyết áp đều nguy hiểm."
+        ],
+        correctIndex: 1,
+        explanation: "Vận động thể chất làm huyết áp thay đổi tạm thời; không thể tự chẩn đoán bệnh chỉ từ một lần đo sau khi chạy bộ.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FFFFFF" stroke="#0D9488" stroke-width="3"/><text x="160" y="80" text-anchor="middle" font-size="40">🏃‍♂️</text><text x="160" y="135" text-anchor="middle" fill="#164E63" font-weight="700" font-size="18">Đo ngay sau khi chạy bộ</text></svg>`
+      },
+      {
+        id: 6,
+        domain: "bp",
+        question: "Câu 6. Thói quen nào góp phần bảo vệ sức khỏe hệ tuần hoàn?",
+        options: [
+          "A. Thường xuyên thức khuya.",
+          "B. Ăn quá nhiều muối.",
+          "C. Hút thuốc lá điện tử.",
+          "D. Vận động phù hợp và ăn uống cân đối."
+        ],
+        correctIndex: 3,
+        explanation: "Vận động phù hợp và ăn uống cân đối (hạn chế ăn quá mặn) giúp bảo vệ tim và mạch máu khỏe mạnh.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#DCFCE7" stroke="#22C55E" stroke-width="3"/><text x="160" y="82" text-anchor="middle" font-size="40">❤️</text><text x="160" y="135" text-anchor="middle" fill="#14532D" font-weight="800" font-size="18">Bảo vệ hệ tuần hoàn</text></svg>`
+      },
+      {
+        id: 7,
+        domain: "stroke",
+        question: "Câu 7. Người thân đột ngột méo miệng, yếu một bên tay và nói khó. Hành động phù hợp nhất là gì?",
+        options: [
+          "A. Báo người lớn và gọi cấp cứu 115 ngay.",
+          "B. Cho uống thuốc tùy ý.",
+          "C. Chờ triệu chứng tự hết.",
+          "D. Cạo gió."
+        ],
+        correctIndex: 0,
+        explanation: "Đây là các dấu hiệu cảnh báo đột quỵ – tình trạng cấp cứu khẩn cấp, cần báo người lớn và gọi 115 ngay lập tức.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/><text x="160" y="82" text-anchor="middle" font-size="38">🚑 📞 115</text><text x="160" y="135" text-anchor="middle" fill="#991B1B" font-weight="800" font-size="18">Cấp cứu khẩn cấp</text></svg>`
+      },
+      {
+        id: 8,
+        domain: "stroke",
+        question: "Câu 8. Trong quy tắc FAST, chữ S liên quan đến dấu hiệu nào?",
+        options: ["A. Nhiệt độ cơ thể.", "B. Đau bụng.", "C. Bất thường về lời nói.", "D. Nhóm máu."],
+        correctIndex: 2,
+        explanation: "Trong quy tắc FAST, S (Speech – Lời nói) liên quan đến dấu hiệu đột ngột nói khó, nói không rõ hoặc khó hiểu lời nói.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/><text x="160" y="88" text-anchor="middle" fill="#164E63" font-weight="800" font-size="34">F • A • [ S ] • T</text><text x="160" y="135" text-anchor="middle" fill="#92400E" font-weight="700" font-size="18">Chữ S biểu thị dấu hiệu gì?</text></svg>`
+      },
+      {
+        id: 9,
+        domain: "stroke",
+        question: "Câu 9. Khi nghi ngờ một người bị đột quỵ, việc nào sau đây không phù hợp?",
+        options: [
+          "A. Gọi cấp cứu ngay.",
+          "B. Ghi nhận thời điểm xuất hiện triệu chứng nếu biết.",
+          "C. Làm theo hướng dẫn của nhân viên cấp cứu.",
+          "D. Tự ý cho người bệnh uống thuốc."
+        ],
+        correctIndex: 3,
+        explanation: "Tuyệt đối không tự ý cho người bệnh ăn, uống nước hoặc uống thuốc khi nghi ngờ đột quỵ.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/><text x="160" y="82" text-anchor="middle" font-size="38">🚫💊</text><text x="160" y="135" text-anchor="middle" fill="#991B1B" font-weight="800" font-size="18">An toàn khi chờ cấp cứu</text></svg>`
+      },
+      {
+        id: 10,
+        domain: "stroke",
+        question: "Câu 10. Vì sao cần ghi nhận thời điểm xuất hiện triệu chứng hoặc thời điểm cuối cùng người bệnh còn bình thường khi nghi ngờ đột quỵ?",
+        options: [
+          "A. Để học sinh tự lựa chọn thuốc.",
+          "B. Để cung cấp thông tin quan trọng cho nhân viên y tế đánh giá và xử trí.",
+          "C. Để quyết định chờ thêm tại nhà.",
+          "D. Để thay thế việc gọi cấp cứu."
+        ],
+        correctIndex: 1,
+        explanation: "Mốc thời gian khởi phát triệu chứng là thông tin y tế quan trọng giúp bác sĩ cấp cứu đánh giá và lựa chọn phương án xử trí kịp thời.",
+        svg: `<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="10" y="10" width="300" height="180" rx="18" fill="#E0F2FE" stroke="#0D9488" stroke-width="3"/><text x="160" y="82" text-anchor="middle" font-size="38">⏱️</text><text x="160" y="135" text-anchor="middle" fill="#164E63" font-weight="800" font-size="18">Ghi nhận mốc thời gian</text></svg>`
+      }
+    ];
+
+    let currentQuizIndex = 0;
+
+    function renderQuizArea() {
+      const basicDone = countBasicDone();
+      const lockedPanel = document.getElementById("quizLockedPanel");
+      const activePanel = document.getElementById("quizActivePanel");
+      const resultPanel = document.getElementById("quizResultPanel");
+
+      if (basicDone < 6) {
+        lockedPanel.style.display = "block";
+        activePanel.style.display = "none";
+        resultPanel.style.display = "none";
+        document.getElementById("quizLockStatusText").textContent =
+          `Hiện tại em đã hoàn thành: ${basicDone}/6 tình huống cơ bản.`;
+        return;
+      }
+
+      lockedPanel.style.display = "none";
+
+      if (appState.quiz.submitted) {
+        activePanel.style.display = "none";
+        resultPanel.style.display = "block";
+        renderResultsReport();
+      } else {
+        resultPanel.style.display = "none";
+        activePanel.style.display = "block";
+        renderSingleQuizQuestion();
+      }
+    }
+
+    function renderSingleQuizQuestion() {
+      const q = QUIZ_QUESTIONS[currentQuizIndex];
+      const answeredCount = appState.quiz.answers.filter(a => a !== null).length;
+
+      document.getElementById("quizCounterBadge").textContent = `Câu ${currentQuizIndex + 1} / 10`;
+      document.getElementById("quizAnsweredCount").textContent = `Đã trả lời: ${answeredCount}/10 câu`;
+      document.getElementById("quizProgressFill").style.width = `${((currentQuizIndex + 1) / 10) * 100}%`;
+
+      document.getElementById("quizVisualBox").innerHTML = q.svg;
+      document.getElementById("quizQuestionText").textContent = q.question;
+
+      const selectedIdx = appState.quiz.answers[currentQuizIndex];
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("quizOptionsList").innerHTML = q.options.map((optText, idx) => {
+        const cleanText = optText.replace(/^[A-D]\.\s*/, "");
+        return `
+          <button type="button" class="option-btn ${selectedIdx === idx ? "selected" : ""}" onclick="selectQuizAnswer(${idx})">
+            <span class="option-marker">${letters[idx]}</span>
+            <span>${cleanText}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("quizPrevBtn").disabled = currentQuizIndex === 0;
+      document.getElementById("quizNextBtn").style.display = currentQuizIndex < 9 ? "inline-flex" : "none";
+    }
+
+    function selectQuizAnswer(optionIdx) {
+      appState.quiz.answers[currentQuizIndex] = optionIdx;
+      saveStateSafely();
+      renderSingleQuizQuestion();
+    }
+
+    function changeQuizQuestion(delta) {
+      const nextIdx = currentQuizIndex + delta;
+      if (nextIdx >= 0 && nextIdx < 10) {
+        currentQuizIndex = nextIdx;
+        renderSingleQuizQuestion();
+      }
+    }
+
+    function prepareSubmitQuiz() {
+      const unanswered = [];
+      appState.quiz.answers.forEach((ans, idx) => {
+        if (ans === null) unanswered.push(idx + 1);
+      });
+
+      const bodyEl = document.getElementById("confirmModalBody");
+      if (unanswered.length > 0) {
+        bodyEl.innerHTML = `
+          <strong style="color:#DC2626;">Cảnh báo:</strong> Em còn <strong>${unanswered.length} câu chưa trả lời</strong> (Câu: ${unanswered.join(", ")}). Các câu bỏ trống sẽ được tính 0 điểm.<br><br>
+          Em có chắc chắn muốn nộp bài kiểm tra ngay bây giờ không?
+        `;
+      } else {
+        bodyEl.textContent = "Em đã trả lời đầy đủ 10/10 câu hỏi. Em xác nhận nộp bài kiểm tra để xem điểm và lời giải chứ?";
+      }
+
+      const okBtn = document.getElementById("confirmModalOkBtn");
+      okBtn.onclick = () => {
+        closeModal("confirmModal");
+        finalizeQuizSubmission();
+      };
+      openModal("confirmModal");
+    }
+
+    function finalizeQuizSubmission() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        if (appState.quiz.answers[idx] === q.correctIndex) {
+          score += 1;
+        }
+      });
+
+      // Tuyệt đối không cộng điểm từ nhiệm vụ/thử thách nâng cao, không cộng dồn điểm khi làm lại
+      appState.quiz.score = score;
+      appState.quiz.submitted = true;
+      appState.quiz.submissionsCount = (appState.quiz.submissionsCount || 0) + 1;
+      saveStateSafely();
+      renderQuizArea();
+    }
+
+    function retakeQuiz() {
+      appState.quiz.answers = Array(10).fill(null);
+      appState.quiz.submitted = false;
+      appState.quiz.score = null;
+      currentQuizIndex = 0;
+      saveStateSafely();
+      document.getElementById("answerReviewSection").style.display = "none";
+      renderQuizArea();
+    }
+
+    /* ------------------------------------------------------------------------
+       8. BÁO CÁO KẾT QUẢ HỌC TẬP & XEM LẠI ĐÁP ÁN
+       ------------------------------------------------------------------------ */
+    function renderResultsReport() {
+      const basicDone = countBasicDone();
+      const advDone = countAdvDone();
+      const score = appState.quiz.score ?? 0;
+
+      document.getElementById("resBasicStat").textContent = `${basicDone}/6`;
+      document.getElementById("resAdvStat").textContent = `${advDone}/3`;
+      document.getElementById("resScoreStat").textContent = `${score}/10`;
+      document.getElementById("resCorrectCountText").textContent = `Trả lời đúng ${score}/10 câu`;
+
+      // Nhận xét thực tế dựa trên điểm số thực tế
+      const remarkBox = document.getElementById("resOverallRemark");
+      let remarkText = "";
+      if (score >= 9) {
+        remarkBox.className = "feedback-box success show";
+        remarkText = `Xuất sắc! Em đạt ${score}/10 điểm. Em đã vận dụng rất vững kiến thức về nhóm máu ABO, ý nghĩa huyết áp và cách phản ứng an toàn trước dấu hiệu đột quỵ.`;
+      } else if (score >= 7) {
+        remarkBox.className = "feedback-box success show";
+        remarkText = `Hoàn thành tốt! Em đạt ${score}/10 điểm. Em đã nắm được các nguyên tắc cơ bản về chăm sóc, bảo vệ sức khỏe hệ tuần hoàn; hãy xem lại lời giải các câu chưa đúng để hoàn thiện hơn.`;
+      } else if (score >= 5) {
+        remarkBox.className = "feedback-box show";
+        remarkText = `Đạt yêu cầu! Em đạt ${score}/10 điểm. Em nên nhấn nút “Xem lại đáp án” bên dưới để củng cố thêm những nội dung còn nhầm lẫn.`;
+      } else {
+        remarkBox.className = "feedback-box warning show";
+        remarkText = `Em đạt ${score}/10 điểm. Hãy xem lại phần giải thích chi tiết từng câu bên dưới và thực hành lại các nhiệm vụ để nắm chắc kiến thức Bài 33 nhé.`;
+      }
+      remarkBox.innerHTML = `<div class="feedback-title">Nhận xét kết quả thực tế</div><p class="text-body-lg">${remarkText}</p>`;
+
+      // Phân tích theo 3 nhóm kiến thức
+      const bloodCorrect = [0, 1, 2].filter(i => appState.quiz.answers[i] === QUIZ_QUESTIONS[i].correctIndex).length;
+      const bpCorrect = [3, 4, 5].filter(i => appState.quiz.answers[i] === QUIZ_QUESTIONS[i].correctIndex).length;
+      const strokeCorrect = [6, 7, 8, 9].filter(i => appState.quiz.answers[i] === QUIZ_QUESTIONS[i].correctIndex).length;
+
+      document.getElementById("resDomainBreakdown").innerHTML = `
+        <div class="domain-card">
+          <div style="font-weight:800; font-size:19px; color:var(--navy-dark); margin-bottom:6px;">1. Kiến thức về nhóm máu</div>
+          <div style="font-size:26px; font-weight:800; color:var(--teal-primary); margin-bottom:6px;">Đúng ${bloodCorrect}/3 câu</div>
+          <p class="text-caption">${bloodCorrect === 3 ? "Nắm vững quy tắc tương hợp khối hồng cầu ABO và an toàn xét nghiệm." : "Cần ôn lại bảng tương hợp ABO và lưu ý xét nghiệm trước truyền máu."}</p>
+        </div>
+        <div class="domain-card">
+          <div style="font-weight:800; font-size:19px; color:var(--navy-dark); margin-bottom:6px;">2. Huyết áp & bảo vệ hệ tuần hoàn</div>
+          <div style="font-size:26px; font-weight:800; color:var(--teal-primary); margin-bottom:6px;">Đúng ${bpCorrect}/3 câu</div>
+          <p class="text-caption">${bpCorrect === 3 ? "Hiểu rõ huyết áp tâm thu, tâm trương và thói quen sống lành mạnh." : "Cần phân biệt rõ huyết áp tâm thu/tâm trương và điều kiện đo huyết áp."}</p>
+        </div>
+        <div class="domain-card">
+          <div style="font-weight:800; font-size:19px; color:var(--navy-dark); margin-bottom:6px;">3. Dấu hiệu đột quỵ & hành động an toàn</div>
+          <div style="font-size:26px; font-weight:800; color:var(--teal-primary); margin-bottom:6px;">Đúng ${strokeCorrect}/4 câu</div>
+          <p class="text-caption">${strokeCorrect === 4 ? "Nhận biết chính xác dấu hiệu FAST và biết gọi 115 kịp thời, an toàn." : "Cần ghi nhớ quy tắc FAST và tuyệt đối không tự dùng thuốc hay mẹo dân gian."}</p>
+        </div>
+      `;
+
+      // Render sẵn danh sách xem lại đáp án
+      const reviewList = document.getElementById("answerReviewList");
+      reviewList.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
+        const userAns = appState.quiz.answers[idx];
+        const isCorrect = userAns === q.correctIndex;
+        const userText = userAns === null ? "Bỏ trống (0 điểm)" : q.options[userAns];
+        const correctText = q.options[q.correctIndex];
+
+        return `
+          <div style="padding:18px; border-radius:16px; border:2px solid ${isCorrect ? "#22C55E" : "#DC2626"}; background:${isCorrect ? "#F0FDF4" : "#FEF2F2"};">
+            <div style="font-weight:800; font-size:19px; color:var(--navy-dark); margin-bottom:8px;">
+              ${isCorrect ? "✅" : "❌"} ${q.question}
+            </div>
+            <p class="text-caption" style="color:#1E293B; margin-bottom:4px;"><strong>Lựa chọn của em:</strong> ${userText}</p>
+            <p class="text-caption" style="color:#14532D; margin-bottom:6px;"><strong>Đáp án đúng:</strong> ${correctText}</p>
+            <p class="text-caption" style="color:#334155;"><strong>Giải thích:</strong> ${q.explanation}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleAnswerReview() {
+      const sec = document.getElementById("answerReviewSection");
+      const isHidden = sec.style.display === "none";
+      sec.style.display = isHidden ? "block" : "none";
+      if (isHidden) sec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    /* ------------------------------------------------------------------------
+       9. XUẤT TỆP CSV CHUẨN UTF-8 BOM & SAO CHÉP KẾT QUẢ
+       ------------------------------------------------------------------------ */
+    function formatExportTimestamp() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function escapeCSVCell(val) {
+      const str = String(val ?? "");
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function buildResultsPayload() {
+      const basicDone = countBasicDone();
+      const advDone = countAdvDone();
+      const isSubmitted = Boolean(appState.quiz.submitted);
+      const correctCount = isSubmitted ? (appState.quiz.score ?? 0) : "Chưa kiểm tra";
+      const scoreVal = isSubmitted ? (appState.quiz.score ?? 0) : "Chưa kiểm tra";
+      const statusText = (basicDone === 6 && isSubmitted)
+        ? "Đã hoàn thành"
+        : (basicDone === 6 ? "Hoàn thành phần cơ bản - Chưa kiểm tra" : "Đang thực hiện");
+
+      return {
+        timestamp: formatExportTimestamp(),
+        basicDone,
+        basicTotal: 6,
+        advDone,
+        correctCount,
+        quizTotal: 10,
+        scoreVal,
+        submissionsCount: appState.quiz.submissionsCount || 0,
+        statusText
+      };
+    }
+
+    function exportResultsCSV() {
+      const msgBox = document.getElementById("exportStatusMessage");
+      try {
+        const d = buildResultsPayload();
+        const headers = [
+          "Thời điểm xuất kết quả",
+          "Số nhiệm vụ cơ bản hoàn thành",
+          "Tổng số nhiệm vụ cơ bản",
+          "Số thử thách nâng cao hoàn thành",
+          "Số câu trả lời đúng",
+          "Tổng số câu kiểm tra",
+          "Điểm kiểm tra",
+          "Số lần nộp bài",
+          "Trạng thái hoàn thành"
+        ];
+        const row = [
+          d.timestamp,
+          d.basicDone,
+          d.basicTotal,
+          d.advDone,
+          d.correctCount,
+          d.quizTotal,
+          d.scoreVal,
+          d.submissionsCount,
+          d.statusText
+        ];
+
+        const csvContent = "\uFEFF" + headers.map(escapeCSVCell).join(",") + "\r\n" + row.map(escapeCSVCell).join(",");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "HEALTH_LAB_8_Ket_qua.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        msgBox.className = "feedback-box show";
+        msgBox.innerHTML = `
+          <div class="feedback-title">📄 Đã gửi yêu cầu tải tệp HEALTH_LAB_8_Ket_qua.csv</div>
+          <p class="text-caption">Nếu trình duyệt hoặc môi trường nhúng hạn chế tải tệp trực tiếp, em có thể nhấn nút <strong>“Sao chép kết quả”</strong> bên cạnh để lưu hoặc gửi cho giáo viên.</p>
+        `;
+      } catch (err) {
+        msgBox.className = "feedback-box warning show";
+        msgBox.innerHTML = `
+          <div class="feedback-title">⚠️ Không thể tạo tệp tải xuống trên trình duyệt này</div>
+          <p class="text-caption">Em hãy sử dụng nút <strong>“Sao chép kết quả”</strong> bên cạnh để lưu kết quả học tập của mình.</p>
+        `;
+      }
+    }
+
+    function copyResultsText() {
+      const d = buildResultsPayload();
+      const textToCopy = [
+        "KẾT QUẢ HỌC TẬP – HEALTH LAB 8 (BÁC SĨ HỌC ĐƯỜNG SỐ)",
+        `- Thời điểm xuất kết quả: ${d.timestamp}`,
+        `- Nhiệm vụ cơ bản hoàn thành: ${d.basicDone}/${d.basicTotal}`,
+        `- Thử thách nâng cao hoàn thành: ${d.advDone}/3`,
+        `- Số câu trả lời đúng: ${d.correctCount}/${d.quizTotal}`,
+        `- Điểm kiểm tra: ${d.scoreVal}`,
+        `- Số lần nộp bài: ${d.submissionsCount}`,
+        `- Trạng thái hoàn thành: ${d.statusText}`
+      ].join("\n");
+
+      const msgBox = document.getElementById("exportStatusMessage");
+      const ta = document.createElement("textarea");
+      ta.value = textToCopy;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(ta);
+
+      if (copied) {
+        msgBox.className = "feedback-box success show";
+        msgBox.innerHTML = `<div class="feedback-title">📋 Đã sao chép kết quả vào bộ nhớ tạm!</div><p class="text-caption">Em có thể dán (Ctrl+V / Dán) để lưu vào tệp văn bản hoặc gửi cho giáo viên.</p>`;
+      } else {
+        msgBox.className = "feedback-box warning show";
+        msgBox.innerHTML = `<div class="feedback-title">⚠️ Trình duyệt chưa cho phép sao chép tự động</div><pre style="white-space:pre-wrap; font-size:16px; margin-top:8px;">${textToCopy}</pre>`;
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       10. XÓA DỮ LIỆU HỌC TẬP & HỘP THOẠI MODAL
+       ------------------------------------------------------------------------ */
+    function confirmClearAllData() {
+      document.getElementById("confirmModalBody").textContent =
+        "Em có chắc chắn muốn xóa toàn bộ tiến độ và điểm kiểm tra đã lưu của HEALTH LAB 8 trên trình duyệt này không? Thao tác này không ảnh hưởng đến các trang web khác.";
+      const okBtn = document.getElementById("confirmModalOkBtn");
+      okBtn.onclick = () => {
+        closeModal("confirmModal");
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (e) { /* Bỏ qua nếu bị chặn */ }
+
+        appState = createDefaultState();
+        currentQuizIndex = 0;
+        resetTask1Basic();
+        resetTask1Adv();
+        resetTask2Step1();
+        resetTask2Step2();
+        resetTask2Adv();
+        resetTask3Step1();
+        resetTask3Step2();
+        resetTask3Adv();
+        updateGlobalUI();
+        navigateTo("home");
+      };
+      openModal("confirmModal");
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove("open");
+    }
+
+    // Đóng modal khi nhấn ra nền tối hoặc phím ESC
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+      }
+    });
+
+    /* ------------------------------------------------------------------------
+       11. KHỞI CHẠY ỨNG DỤNG KHI TẢI TRANG
+       ------------------------------------------------------------------------ */
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("mediHomeSlot").innerHTML = MEDI_SVG;
+      loadStateSafely();
+      initBloodDragAndDrop();
+      loadTask1Scenario(1);
+      renderHabitsGrid();
+      renderStrokeActionsGrid();
+      updateGlobalUI();
+    });
+  </script>
+</body>
+</html>
